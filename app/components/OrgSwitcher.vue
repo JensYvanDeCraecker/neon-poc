@@ -68,7 +68,12 @@ function roleBadge(orgId: string): string {
               <span class="font-mono text-[0.65rem] uppercase tracking-wider text-muted-foreground">
                 {{ roleBadge(org.id) }}
               </span>
-              <Check v-if="activeOrg?.id === org.id" class="size-3.5 text-primary" />
+              <Check
+                :class="[
+                  'size-3.5 shrink-0 text-primary',
+                  activeOrg?.id === org.id ? 'visible' : 'invisible',
+                ]"
+              />
             </UiCommandItem>
           </UiCommandGroup>
           <UiCommandSeparator />
