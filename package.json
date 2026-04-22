@@ -1,0 +1,8 @@
+{
+  "workspaces": {
+    "packages": ["neon-frontend"]
+  },
+  "devDependencies": {
+    "shadcn-vue": "^2.6.2"
+  }
+}

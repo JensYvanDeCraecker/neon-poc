@@ -1,0 +1,28 @@
+{
+    "name": "neon-poc",
+    "features": {
+       "ghcr.io/devcontainers/features/node": {}
+    },
+    "build": {
+        "dockerfile": "Dockerfile",
+        "context": "."
+    },
+    "workspaceMount": "source=${localWorkspaceFolder},target=/workspace,type=bind",
+    "workspaceFolder": "/workspace",
+    "customizations": {
+        "vscode": {
+            "settings": {
+                "terminal.integrated.defaultProfile.linux": "bash",
+                "terminal.integrated.profiles.linux": {
+                    "bash": {
+                        "path": "/bin/bash"
+                    }
+                }
+            },
+            "extensions": [
+                "Anthropic.claude-code"
+            ]
+        }
+    },
+    "remoteUser": "vscode"
+}
