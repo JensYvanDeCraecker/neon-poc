@@ -20,7 +20,9 @@
                 }
             },
             "extensions": [
-                "Anthropic.claude-code"
+                "Anthropic.claude-code",
+                "Vue.volar",
+                "shd101wyy.markdown-preview-enhanced"
             ]
         }
     },
