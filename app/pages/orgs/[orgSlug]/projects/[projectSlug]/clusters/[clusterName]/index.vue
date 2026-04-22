@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import {
   Plus, Database, MoreHorizontal, Trash2, Copy, Check, Cpu, Settings, Eye, EyeOff,
-  Activity, HardDrive, Network, CheckCircle2, Circle, GitBranch, Zap, Shield,
+  Activity, HardDrive, Network, CheckCircle2, Circle, GitBranch, Zap, Shield, FolderInput,
 } from 'lucide-vue-next'
 import { toast } from 'vue-sonner'
 
@@ -49,6 +49,7 @@ const createDbOpen = ref(false)
 const deleteClusterOpen = ref(false)
 const deleteDbTarget = ref<Database | null>(null)
 const deleteDbOpen = ref(false)
+const moveClusterOpen = ref(false)
 
 watch(deleteDbOpen, (v) => { if (!v) deleteDbTarget.value = null })
 
@@ -588,20 +589,37 @@ const mockEvents = computed(() => {
                 </div>
               </div>
             </div>
-            <div class="rounded-xl border border-destructive/30 bg-destructive/5 p-5">
-              <h3 class="text-sm font-semibold text-destructive">Danger zone</h3>
-              <p class="mt-1 text-xs text-muted-foreground">
-                Deleting the cluster destroys all attached databases and the underlying storage. This cannot be undone.
-              </p>
-              <UiButton
-                variant="destructive"
-                class="mt-4"
-                size="sm"
-                @click="deleteClusterOpen = true"
-              >
-                <Trash2 class="size-3.5" />
-                Delete cluster
-              </UiButton>
+            <div class="space-y-4">
+              <div class="rounded-xl border border-border bg-card/40 p-5">
+                <h3 class="text-sm font-semibold text-foreground">Move</h3>
+                <p class="mt-1 text-xs text-muted-foreground">
+                  Move this cluster to a different project within the same organization. Databases and connection role travel with it.
+                </p>
+                <UiButton
+                  variant="outline"
+                  class="mt-4"
+                  size="sm"
+                  @click="moveClusterOpen = true"
+                >
+                  <FolderInput class="size-3.5" />
+                  Move to project…
+                </UiButton>
+              </div>
+              <div class="rounded-xl border border-destructive/30 bg-destructive/5 p-5">
+                <h3 class="text-sm font-semibold text-destructive">Danger zone</h3>
+                <p class="mt-1 text-xs text-muted-foreground">
+                  Deleting the cluster destroys all attached databases and the underlying storage. This cannot be undone.
+                </p>
+                <UiButton
+                  variant="destructive"
+                  class="mt-4"
+                  size="sm"
+                  @click="deleteClusterOpen = true"
+                >
+                  <Trash2 class="size-3.5" />
+                  Delete cluster
+                </UiButton>
+              </div>
             </div>
           </div>
         </UiTabsContent>
@@ -626,6 +644,14 @@ const mockEvents = computed(() => {
       :confirmation-text="deleteDbTarget?.name ?? ''"
       resource-label="database"
       :on-confirm="doDeleteDb"
+    />
+
+    <MoveClusterDialog
+      v-model:open="moveClusterOpen"
+      :cluster="cluster"
+      :source-project="project"
+      :org-id="org.id"
+      :org-slug="orgSlug"
     />
   </div>
 

@@ -51,8 +51,8 @@ User ──── Membership ──── Org
 - `users` — `id`, `email`, `oidc_sub`, `oidc_issuer`, `display_name`, `created_at`; unique `(oidc_issuer, oidc_sub)`
 - `orgs` — `id`, `slug`, `name`, `created_at`
 - `memberships` — `user_id`, `org_id`, `role` (`owner` / `admin` / `member`); unique `(user_id, org_id)`
-- `projects` — `id`, `org_id`, `slug`, `name`, `created_at`
-- `clusters` — `id`, `project_id`, `name`, `cnpg_cr_name`, `desired_instances`, `pg_version`, `storage_size`, `wal_storage_size` (nullable — null means WAL lives on the data volume), `app_role_password_encrypted`, `created_at`
+- `projects` — `id`, `org_id`, `slug`, `name`, `tags` (`text[]`, defaults `{}`), `created_at`
+- `clusters` — `id`, `project_id`, `name`, `cnpg_cr_name`, `desired_instances`, `pg_version`, `storage_size`, `wal_storage_size` (nullable — null means WAL lives on the data volume), `tags` (`text[]`, defaults `{}`), `app_role_password_encrypted`, `created_at`
 - `databases` — `id`, `cluster_id`, `name`, `cnpg_db_cr_name`, `owner_role`, `created_at`
 - `invitations` — `id`, `org_id`, `email`, `role`, `token`, `expires_at`
 
@@ -61,8 +61,13 @@ All CNPG resources live in a single control-plane-owned namespace (see §5); `pr
 ### Invariants
 
 - `(org_id, project.slug)` unique
-- `(project_id, cluster.name)` unique
+- `(project_id, cluster.name)` unique — also enforced on **cluster move** (§7.5): a move to a project that already owns a cluster with the same name is refused
 - `(cluster_id, database.name)` unique
+- `tags[]`: normalized lowercase; no duplicates within a single row; max 12 per row; each tag ≤ 32 chars
+
+### Tags
+
+Both `projects.tags` and `clusters.tags` are free-form lowercase string arrays (not key/value). Input is normalized in the UI (`<TagInput>`): trimmed, lowercased, deduplicated on commit; empty strings rejected silently. Colons (`env:prod`, `team:platform`) are allowed as a convention but have no special semantics — filtering treats them as opaque strings. Tags are editable from the corresponding resource's Settings tab, and can be set at creation time from the Create dialog.
 
 ## 4. High-Level Architecture
 
@@ -165,6 +170,22 @@ The connection role's password is stored in the app DB, encrypted at rest with t
 
 The role name pattern: lowercase cluster name with dashes converted to underscores + `_app` suffix (e.g., `analytics_replica_app`). Role names are unique within a Postgres cluster, so cluster-scoped uniqueness suffices.
 
+### Cluster move
+
+A cluster can be moved to a different project **within the same organization** without being destroyed or re-provisioned. The operation is a metadata-only change:
+
+1. App DB: `UPDATE clusters SET project_id = $target WHERE id = $cluster` in a transaction that also re-checks invariants (see below).
+2. K8s: `PATCH` the Cluster CR and its child Database CRs to update the `neon-poc.io/project=<projectId>` label. No CR name change, no data plane disruption. Connections stay alive.
+3. App DB: no database-table updates needed — `databases.cluster_id` is unchanged, so databases follow the cluster automatically.
+
+**Guards** (enforced in both the handler and the database constraint):
+- Source org and target org must match — cross-org moves are refused. Tenant isolation is sacred.
+- Source project and target project must differ — no-op moves are refused.
+- Target project must not already own a cluster with the same `name` — refused with a suggestion to rename first. (Enforced by the `(project_id, cluster.name)` unique constraint; the handler returns the constraint violation as a 409.)
+- The acting user must have `admin` or `owner` role in the org (authorization middleware, same as create/delete).
+
+The connection role password does not rotate on move — users' existing DSNs continue to work. The role's database-level grants are also unaffected because the role's identity is cluster-scoped, not project-scoped.
+
 ## 6. Multi-Tenancy Model
 
 Authorization lives in the control plane, not in K8s:
@@ -221,7 +242,11 @@ DELETE /projects/:projectId
 GET    /projects/:projectId/clusters
 POST   /projects/:projectId/clusters
 GET    /clusters/:clusterId                  # includes live K8s status
+PATCH  /clusters/:clusterId                  # body: { tags?: string[] }
+POST   /clusters/:clusterId/move             # body: { targetProjectId }  (see §5 "Cluster move")
 DELETE /clusters/:clusterId
+
+PATCH  /projects/:projectId                  # body: { name?: string, tags?: string[] }
 
 GET    /clusters/:clusterId/databases
 POST   /clusters/:clusterId/databases
@@ -244,32 +269,56 @@ Resource IDs in the app DB are UUIDs; CR names are derived from them. Cluster GE
 
 ### Project list page
 
-Grid of project cards — name, slug, `N clusters`, last activity, "New Project" button top-right.
+Grid of project cards — name, slug, `N clusters`, last activity, tag pills (up to 4, "+N" on overflow), "New Project" button top-right.
 
 ### Project detail page
 
 - Breadcrumb: `Org / Project`
+- Tags: pill strip in the hero (when set)
 - Tabs: `Clusters`, `Settings`
-- Clusters tab: table with `Name`, `PG version`, `Instances`, `Status badge`, `Created`, `Actions`
+- Clusters tab: table with `Name`, `Status badge`, `PG version`, `Instances`, `Storage` (`data + WAL` when a dedicated WAL volume is configured), `Databases`, `Tags` (first 2 + overflow), `Created`, `Actions` (row overflow: `Open`, `Copy cluster ID`, `Move to project…`, `Delete cluster`)
+- Settings tab: `General` card (name, slug, project ID, editable tags) + `Danger zone` (delete, refuse-while-non-empty)
 
 ### Cluster detail page
 
 - Breadcrumb: `Org / Project / Cluster`
-- Hero: cluster name, status badge, instances, PG version, storage
+- Hero: cluster name, status badge, tag pills, metadata row (PG version, instances, data + WAL storage, region), `Copy ID` button, `New database` button
 - Tabs: `Overview`, `Databases`, `Connection`, `Settings`
-- `Connection` tab: copyable DSN for the cluster's dedicated connection role (see §5 "Per-cluster connection role"), copyable `psql` one-liner, "reveal password" button, database selector when multiple databases exist, and an explainer that the role can use databases but cannot create/drop/rename them. The CNPG-generated `app` and `superuser` DSNs are never surfaced.
-- `Databases` tab: table + "New database" dialog
+- `Overview` tab: four metric cards (CPU, Memory, Storage, Connections), instance topology panel, recent activity panel
+- `Connection` tab: explainer box naming the dedicated role (`<cluster>_app`) and listing what it cannot do, database selector (pills), copyable DSN with masked password and reveal toggle, copyable `psql` one-liner, structured host / port / database / role grid. The CNPG-generated `app` and `superuser` DSNs are never surfaced.
+- `Databases` tab: table of databases (`Name`, `Size`, `Created`, `Actions`) + "New database" dialog
+- Settings tab: `Cluster` card (immutable metadata + editable tags), `Move` card (opens the move dialog), `Danger zone` (delete cluster)
 
 ### Create flows (shadcn-vue `Dialog`)
 
 - Create Org: name, slug (auto-generated from name, editable)
-- Create Project: name, slug
-- Create Cluster: name, PG version (15 / 16 / 17), instances (1 / 2 / 3), data storage (10 / 20 / 50 / 100 GiB), WAL storage (shared / 5 / 10 / 20 / 50 GiB — "shared" omits the `spec.walStorage` field so WAL lives on the data volume)
-- Create Database: name, owner role (default `app`)
+- Create Project: name, slug, tags
+- Create Cluster: name, PG version (15 / 16 / 17), instances (1 / 2 / 3), data storage (10 / 20 / 50 / 100 GiB), WAL storage (shared / 5 / 10 / 20 / 50 GiB — "shared" omits the `spec.walStorage` field so WAL lives on the data volume), tags
+- Create Database: name (owner role is assigned internally by the control panel)
+
+### Move cluster flow
+
+Triggered from the cluster row's action menu on the Project detail page or the `Move` card in the cluster's Settings tab. Dialog contents:
+
+- Source → target summary (current project → selected target project)
+- Radio-card list of other projects in the same org, each showing name, slug, and current cluster count
+- Confirm button runs the move (§5 "Cluster move") and, on success, navigates the browser to the new cluster URL. Errors (same-project, name collision, cross-org) render inline.
 
 ### Delete flows
 
 Confirmation dialog requiring the user to type the resource name. Hard delete (no soft-delete in MVP).
+
+### Feedback and tooltip patterns
+
+- Copy buttons: click flashes the button's tooltip with "Copied", swaps the `<Copy>` icon for `<Check>` for ~1.5 s, then reverts. No toast on success — the inline feedback is the confirmation. Toast is reserved for errors.
+- Relative timestamps are rendered as `<TimeAgo>` — hovering reveals the absolute timestamp.
+- Icon-only buttons (hamburger, notifications, row action menus, password reveal) each carry an explanatory tooltip.
+- The cluster status badge itself is a tooltip target — each state (`healthy` / `provisioning` / `degraded` / `deleting`) explains what it means on hover.
+- Tag pills beyond the display cap render `+N` with a tooltip listing the hidden tags.
+
+### Spotlight affordance
+
+Cursor-tracking lime spotlights (via `v-spotlight` + `<SpotlightGlow>`) appear only on **clickable** surfaces — currently the project cards on the projects grid. Non-interactive containers never carry the effect, to avoid false affordance.
 
 ## 10. Tech Stack Decisions
 
@@ -315,12 +364,13 @@ Each phase is independently demoable.
 
 1. **Foundation** — Drizzle schema + migrations, OIDC login/callback/logout, `/auth/me`, minimal dashboard shell
 2. **Orgs & memberships** — create org, list orgs, switch org, invite via token
-3. **Projects** — create, list, delete (app DB only; no K8s writes yet)
-4. **Clusters** — create, list, detail, delete; CNPG `Cluster` CR lifecycle in the shared namespace with tenant labels; status polling; bootstrap per-cluster connection role (§5) on first reconciliation
+3. **Projects** — create, list, delete (app DB only; no K8s writes yet); tags editable at creation and from Settings
+4. **Clusters** — create, list, detail, delete; CNPG `Cluster` CR lifecycle in the shared namespace with tenant labels; status polling; bootstrap per-cluster connection role (§5) on first reconciliation; tags editable at creation and from Settings
 5. **Databases** — create, list, delete; CNPG `Database` CR lifecycle; label-scoped queries; on create, grant the cluster role access to the new database
-6. **Connection details** — render DSN and psql command for the cluster's connection role; database selector
+6. **Connection details** — render DSN and psql command for the cluster's connection role; database selector; click-feedback on copy
+7. **Cluster move** — within-org move via `POST /clusters/:id/move`; re-labels the Cluster CR and its Database CRs; post-move navigation on the client
 
-Stretch (post-MVP, natural next): monitoring embeds, pooler toggle, backup schedules, Authentik group → membership sync.
+Stretch (post-MVP, natural next): tag-based filtering of projects/clusters lists, monitoring embeds, pooler toggle, backup schedules, Authentik group → membership sync.
 
 ## 12. Risks & Open Questions
 

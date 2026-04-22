@@ -81,6 +81,29 @@ export function useClusters(
     return cluster
   }
 
+  const move = async (clusterId: string, targetProjectId: string): Promise<Cluster> => {
+    await fakeLatency(350)
+    const cluster = db.value.clusters.find((c) => c.id === clusterId)
+    if (!cluster) throw new Error('Cluster not found')
+    if (cluster.projectId === targetProjectId) {
+      throw new Error('Cluster is already in this project')
+    }
+    const source = db.value.projects.find((p) => p.id === cluster.projectId)
+    const target = db.value.projects.find((p) => p.id === targetProjectId)
+    if (!target) throw new Error('Target project not found')
+    if (source?.orgId !== target.orgId) {
+      throw new Error('Clusters can only be moved within the same organization')
+    }
+    const collision = db.value.clusters.some(
+      (c) => c.id !== clusterId && c.projectId === targetProjectId && c.name === cluster.name,
+    )
+    if (collision) {
+      throw new Error(`A cluster named "${cluster.name}" already exists in that project`)
+    }
+    cluster.projectId = targetProjectId
+    return cluster
+  }
+
   const remove = async (id: string): Promise<void> => {
     await fakeLatency()
     if (db.value.databases.some((d) => d.clusterId === id)) {
@@ -93,7 +116,7 @@ export function useClusters(
     db.value.clusters = db.value.clusters.filter((c) => c.id !== id)
   }
 
-  return { list, findById, databaseCount, create, update, remove }
+  return { list, findById, databaseCount, create, update, move, remove }
 }
 
 // Derive the per-cluster connection role from the cluster name.

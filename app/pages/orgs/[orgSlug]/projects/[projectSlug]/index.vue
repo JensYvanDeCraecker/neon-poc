@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import {
-  Plus, Database, MoreHorizontal, Trash2, Copy, Check, Cpu, Settings,
+  Plus, Database, MoreHorizontal, Trash2, Copy, Check, Cpu, Settings, FolderInput,
 } from 'lucide-vue-next'
 import { toast } from 'vue-sonner'
 
@@ -24,12 +24,20 @@ const createOpen = ref(false)
 const deleteClusterTarget = ref<Cluster | null>(null)
 const deleteClusterOpen = ref(false)
 const deleteProjectOpen = ref(false)
+const moveClusterTarget = ref<Cluster | null>(null)
+const moveClusterOpen = ref(false)
 
 function askDeleteCluster(cluster: Cluster) {
   deleteClusterTarget.value = cluster
   deleteClusterOpen.value = true
 }
 watch(deleteClusterOpen, (v) => { if (!v) deleteClusterTarget.value = null })
+
+function askMoveCluster(cluster: Cluster) {
+  moveClusterTarget.value = cluster
+  moveClusterOpen.value = true
+}
+watch(moveClusterOpen, (v) => { if (!v) moveClusterTarget.value = null })
 
 const activeTab = ref<'clusters' | 'settings'>('clusters')
 
@@ -229,6 +237,9 @@ async function copyClusterId(id: string) {
                         <UiDropdownMenuItem @select="copyClusterId(cluster.id)">
                           Copy cluster ID
                         </UiDropdownMenuItem>
+                        <UiDropdownMenuItem @select="askMoveCluster(cluster)">
+                          <FolderInput class="size-3.5" /> Move to project…
+                        </UiDropdownMenuItem>
                         <UiDropdownMenuSeparator />
                         <UiDropdownMenuItem
                           class="text-destructive focus:text-destructive"
@@ -327,6 +338,15 @@ async function copyClusterId(id: string) {
       :confirmation-text="project.slug"
       resource-label="project"
       :on-confirm="doDeleteProject"
+    />
+
+    <MoveClusterDialog
+      v-if="moveClusterTarget"
+      v-model:open="moveClusterOpen"
+      :cluster="moveClusterTarget"
+      :source-project="project"
+      :org-id="org.id"
+      :org-slug="orgSlug"
     />
   </div>
 
