@@ -33,6 +33,7 @@ const to = computed(() => `/orgs/${props.orgSlug}/projects/${props.project.slug}
         <p class="mt-1 font-mono text-[0.7rem] uppercase tracking-wider text-muted-foreground">
           created <TimeAgo :iso="project.createdAt" />
         </p>
+        <TagList v-if="project.tags.length" :tags="project.tags" :max="4" class="mt-3" />
       </div>
       <ArrowUpRight
         class="size-4 shrink-0 text-muted-foreground/70 transition-all group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-primary"

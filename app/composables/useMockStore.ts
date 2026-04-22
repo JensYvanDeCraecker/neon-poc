@@ -32,6 +32,7 @@ export type Project = {
   orgId: string
   slug: string
   name: string
+  tags: string[]
   createdAt: string
 }
 
@@ -47,6 +48,7 @@ export type Cluster = {
   storageGib: number
   /** Separate WAL volume size in GiB. Undefined means WAL lives on the data volume. */
   walStorageGib?: number
+  tags: string[]
   status: ClusterStatus
   createdAt: string
   region: string
@@ -106,10 +108,10 @@ function seed(): MockDB {
   const analyticsId = uuid()
   const playgroundId = uuid()
   const projects: Project[] = [
-    { id: prodId, orgId: arintiId, slug: 'production', name: 'Production', createdAt: nowMinus(180) },
-    { id: stagingId, orgId: arintiId, slug: 'staging', name: 'Staging', createdAt: nowMinus(179) },
-    { id: analyticsId, orgId: arintiId, slug: 'analytics', name: 'Analytics', createdAt: nowMinus(92) },
-    { id: playgroundId, orgId: personalId, slug: 'playground', name: 'Playground', createdAt: nowMinus(48) },
+    { id: prodId, orgId: arintiId, slug: 'production', name: 'Production', tags: ['production', 'critical', 'pii'], createdAt: nowMinus(180) },
+    { id: stagingId, orgId: arintiId, slug: 'staging', name: 'Staging', tags: ['staging'], createdAt: nowMinus(179) },
+    { id: analyticsId, orgId: arintiId, slug: 'analytics', name: 'Analytics', tags: ['team:data', 'warehouse'], createdAt: nowMinus(92) },
+    { id: playgroundId, orgId: personalId, slug: 'playground', name: 'Playground', tags: [], createdAt: nowMinus(48) },
   ]
 
   const cPrimary = uuid()
@@ -121,31 +123,31 @@ function seed(): MockDB {
     {
       id: cPrimary, projectId: prodId, name: 'primary',
       pgVersion: 17, instances: 3, storageGib: 100, walStorageGib: 20, status: 'healthy',
-      readyReplicas: 3, region: 'eu-west-1', createdAt: nowMinus(172),
+      tags: ['production', 'hot'], readyReplicas: 3, region: 'eu-west-1', createdAt: nowMinus(172),
       cpuPercent: 38, memPercent: 54, storagePercent: 22, connections: 48,
     },
     {
       id: cReplica, projectId: prodId, name: 'analytics-replica',
       pgVersion: 17, instances: 2, storageGib: 100, status: 'provisioning',
-      readyReplicas: 1, region: 'eu-west-1', createdAt: nowMinus(0, 2),
+      tags: ['replica'], readyReplicas: 1, region: 'eu-west-1', createdAt: nowMinus(0, 2),
       cpuPercent: 12, memPercent: 18, storagePercent: 4, connections: 2,
     },
     {
       id: cStaging, projectId: stagingId, name: 'staging-main',
       pgVersion: 17, instances: 2, storageGib: 50, status: 'healthy',
-      readyReplicas: 2, region: 'eu-west-1', createdAt: nowMinus(170),
+      tags: [], readyReplicas: 2, region: 'eu-west-1', createdAt: nowMinus(170),
       cpuPercent: 14, memPercent: 27, storagePercent: 11, connections: 9,
     },
     {
       id: cWarehouse, projectId: analyticsId, name: 'warehouse',
       pgVersion: 16, instances: 1, storageGib: 100, walStorageGib: 50, status: 'degraded',
-      readyReplicas: 1, region: 'eu-west-1', createdAt: nowMinus(89),
+      tags: ['warehouse', 'heavy-io'], readyReplicas: 1, region: 'eu-west-1', createdAt: nowMinus(89),
       cpuPercent: 72, memPercent: 84, storagePercent: 63, connections: 21,
     },
     {
       id: cSandbox, projectId: playgroundId, name: 'sandbox',
       pgVersion: 17, instances: 1, storageGib: 10, status: 'healthy',
-      readyReplicas: 1, region: 'eu-west-1', createdAt: nowMinus(45),
+      tags: ['experimental'], readyReplicas: 1, region: 'eu-west-1', createdAt: nowMinus(45),
       cpuPercent: 4, memPercent: 11, storagePercent: 3, connections: 1,
     },
   ]

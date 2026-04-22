@@ -6,7 +6,9 @@ export type CreateClusterInput = {
   storageGib: number
   /** Optional separate WAL volume size in GiB. Undefined means WAL lives on the data volume. */
   walStorageGib?: number
+  tags?: string[]
 }
+export type UpdateClusterInput = { tags?: string[] }
 
 const PROVISIONING_MS = 3500
 
@@ -47,6 +49,7 @@ export function useClusters(
       instances: input.instances,
       storageGib: input.storageGib,
       walStorageGib: input.walStorageGib,
+      tags: input.tags ?? [],
       status: 'provisioning',
       readyReplicas: 0,
       region: 'eu-west-1',
@@ -69,6 +72,15 @@ export function useClusters(
     return cluster
   }
 
+  const update = async (id: string, patch: UpdateClusterInput): Promise<Cluster> => {
+    await fakeLatency()
+    const idx = db.value.clusters.findIndex((c) => c.id === id)
+    if (idx < 0) throw new Error('Cluster not found')
+    const cluster = db.value.clusters[idx]!
+    if (patch.tags !== undefined) cluster.tags = [...patch.tags]
+    return cluster
+  }
+
   const remove = async (id: string): Promise<void> => {
     await fakeLatency()
     if (db.value.databases.some((d) => d.clusterId === id)) {
@@ -81,7 +93,7 @@ export function useClusters(
     db.value.clusters = db.value.clusters.filter((c) => c.id !== id)
   }
 
-  return { list, findById, databaseCount, create, remove }
+  return { list, findById, databaseCount, create, update, remove }
 }
 
 // Derive the per-cluster connection role from the cluster name.

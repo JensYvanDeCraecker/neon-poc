@@ -1,4 +1,5 @@
-export type CreateProjectInput = { orgId: string; name: string; slug: string }
+export type CreateProjectInput = { orgId: string; name: string; slug: string; tags?: string[] }
+export type UpdateProjectInput = { name?: string; tags?: string[] }
 
 export function useProjects(orgIdRef?: Ref<string | undefined> | ComputedRef<string | undefined>) {
   const db = useMockStore()
@@ -30,9 +31,20 @@ export function useProjects(orgIdRef?: Ref<string | undefined> | ComputedRef<str
       orgId: input.orgId,
       name: input.name,
       slug: input.slug,
+      tags: input.tags ?? [],
       createdAt: new Date().toISOString(),
     }
     db.value.projects.push(project)
+    return project
+  }
+
+  const update = async (id: string, patch: UpdateProjectInput): Promise<Project> => {
+    await fakeLatency()
+    const idx = db.value.projects.findIndex((p) => p.id === id)
+    if (idx < 0) throw new Error('Project not found')
+    const project = db.value.projects[idx]!
+    if (patch.name !== undefined) project.name = patch.name
+    if (patch.tags !== undefined) project.tags = [...patch.tags]
     return project
   }
 
@@ -44,5 +56,5 @@ export function useProjects(orgIdRef?: Ref<string | undefined> | ComputedRef<str
     db.value.projects = db.value.projects.filter((p) => p.id !== id)
   }
 
-  return { list, findBySlug, findById, clusterCount, create, remove }
+  return { list, findBySlug, findById, clusterCount, create, update, remove }
 }

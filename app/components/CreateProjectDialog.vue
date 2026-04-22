@@ -10,6 +10,7 @@ const { create } = useProjects()
 
 const name = ref('')
 const slug = ref('')
+const tags = ref<string[]>([])
 const slugManuallyEdited = ref(false)
 const pending = ref(false)
 const error = ref<string | null>(null)
@@ -24,6 +25,7 @@ function onSlugInput(e: Event) {
 function reset() {
   name.value = ''
   slug.value = ''
+  tags.value = []
   slugManuallyEdited.value = false
   error.value = null
   pending.value = false
@@ -43,6 +45,7 @@ async function submit() {
       orgId: props.orgId,
       name: name.value.trim(),
       slug: slug.value.trim(),
+      tags: tags.value,
     })
     toast.success('Project created', { description: project.name })
     open.value = false
@@ -92,6 +95,14 @@ async function submit() {
               class="min-w-0 flex-1 bg-transparent px-3 font-mono text-sm text-foreground outline-none placeholder:text-muted-foreground/50"
             >
           </div>
+        </div>
+
+        <div class="space-y-1.5">
+          <UiLabel>Tags <span class="font-mono text-[0.65rem] text-muted-foreground">optional</span></UiLabel>
+          <TagInput v-model="tags" placeholder="production, team:platform, …" />
+          <p class="font-mono text-[0.7rem] text-muted-foreground">
+            Freeform labels for filtering and grouping later. Enter, comma, or space commits each tag.
+          </p>
         </div>
 
         <p v-if="error" class="font-mono text-xs text-destructive">{{ error }}</p>

@@ -14,6 +14,7 @@ const instances = ref<1 | 2 | 3>(1)
 const storageGib = ref<number>(20)
 // undefined = WAL shared with data volume (no separate volume provisioned)
 const walStorageGib = ref<number | undefined>(undefined)
+const tags = ref<string[]>([])
 
 const STORAGE_CHOICES = [10, 20, 50, 100]
 const WAL_CHOICES: (number | undefined)[] = [undefined, 5, 10, 20, 50]
@@ -31,6 +32,7 @@ function reset() {
   instances.value = 1
   storageGib.value = 20
   walStorageGib.value = undefined
+  tags.value = []
   error.value = null
   pending.value = false
 }
@@ -50,6 +52,7 @@ async function submit() {
       instances: instances.value,
       storageGib: storageGib.value,
       walStorageGib: walStorageGib.value,
+      tags: tags.value,
     })
     toast.success('Cluster is provisioning', { description: `Estimated ready in a few seconds` })
     open.value = false
@@ -187,6 +190,11 @@ async function submit() {
           <p class="font-mono text-[0.7rem] text-muted-foreground">
             Write-Ahead Log. A dedicated volume isolates commit latency from data-file IO on write-heavy workloads. Leave shared for most cases.
           </p>
+        </div>
+
+        <div class="space-y-1.5">
+          <UiLabel>Tags <span class="font-mono text-[0.65rem] text-muted-foreground">optional</span></UiLabel>
+          <TagInput v-model="tags" placeholder="production, hot, tier:gold, …" />
         </div>
 
         <p v-if="error" class="font-mono text-xs text-destructive">{{ error }}</p>

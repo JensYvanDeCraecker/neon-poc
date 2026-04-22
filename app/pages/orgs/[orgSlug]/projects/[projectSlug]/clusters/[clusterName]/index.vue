@@ -18,7 +18,7 @@ const project = computed(() =>
   org.value ? findProject(org.value.id, projectSlug.value) : undefined,
 )
 
-const { list: clustersInProject, remove: removeCluster } = useClusters(
+const { list: clustersInProject, remove: removeCluster, update: updateCluster } = useClusters(
   computed(() => project.value?.id),
 )
 const cluster = computed(() => clustersInProject.value.find((c) => c.name === clusterName.value))
@@ -56,6 +56,18 @@ function askDeleteDb(db: Database) {
   deleteDbTarget.value = db
   deleteDbOpen.value = true
 }
+
+// Writable computed so TagInput v-model pushes updates straight through
+// updateCluster() on each commit (Enter / comma / space / blur).
+const clusterTagsModel = computed<string[]>({
+  get: () => cluster.value?.tags ?? [],
+  set: (next) => {
+    if (!cluster.value) return
+    updateCluster(cluster.value.id, { tags: next }).then(() => {
+      toast.success('Cluster tags updated')
+    })
+  },
+})
 
 async function doDeleteCluster() {
   if (!cluster.value || !org.value || !project.value) return
@@ -130,6 +142,7 @@ const mockEvents = computed(() => {
               <h1 class="text-3xl font-semibold tracking-tight text-foreground">{{ cluster.name }}</h1>
               <ClusterStatusBadge :status="cluster.status" />
             </div>
+            <TagList v-if="cluster.tags.length" :tags="cluster.tags" size="md" class="mt-3" />
             <div class="mt-3 flex flex-wrap items-center gap-6 text-sm">
               <div class="flex items-center gap-1.5 text-muted-foreground">
                 <Zap class="size-3.5 text-primary" />
@@ -569,6 +582,10 @@ const mockEvents = computed(() => {
                 <KVRow label="Cluster ID" :value="cluster.id" mono small />
                 <KVRow label="Region" :value="cluster.region" mono small />
                 <KVRow label="Connection role" :value="clusterAppRole(cluster)" mono small />
+                <div class="rounded-lg border border-border/60 bg-background/40 px-3 py-2">
+                  <div class="mb-2 font-mono text-[0.7rem] uppercase tracking-wider text-muted-foreground">Tags</div>
+                  <TagInput v-model="clusterTagsModel" placeholder="production, hot, tier:gold, …" />
+                </div>
               </div>
             </div>
             <div class="rounded-xl border border-destructive/30 bg-destructive/5 p-5">

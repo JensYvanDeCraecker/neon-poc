@@ -11,7 +11,7 @@ const projectSlug = computed(() => route.params.projectSlug as string)
 const { findBySlug: findOrg } = useOrgs()
 const org = computed(() => findOrg(orgSlug.value))
 
-const { findBySlug: findProject, remove: removeProject } = useProjects()
+const { findBySlug: findProject, remove: removeProject, update: updateProject } = useProjects()
 const project = computed(() =>
   org.value ? findProject(org.value.id, projectSlug.value) : undefined,
 )
@@ -57,6 +57,19 @@ function copyId(id: string) {
 
 // Dropdown-menu copy: the menu dismisses on select so there's no element to
 // flash a tooltip against — a toast is the only visible confirmation.
+// Wrap project.tags in a writable computed so v-model on TagInput pushes the
+// full new array through updateProject(). TagInput only emits on commit (Enter
+// / comma / space / blur), so this fires once per edit, not per keystroke.
+const projectTagsModel = computed<string[]>({
+  get: () => project.value?.tags ?? [],
+  set: (next) => {
+    if (!project.value) return
+    updateProject(project.value.id, { tags: next }).then(() => {
+      toast.success('Project tags updated')
+    })
+  },
+})
+
 async function copyClusterId(id: string) {
   try {
     await navigator.clipboard.writeText(id)
@@ -101,6 +114,7 @@ async function copyClusterId(id: string) {
             <p class="mt-2 text-sm text-muted-foreground">
               Created {{ relativeTime(project.createdAt) }} · {{ clusters.length }} cluster{{ clusters.length === 1 ? '' : 's' }}
             </p>
+            <TagList v-if="project.tags.length" :tags="project.tags" size="md" class="mt-3" />
           </div>
           <div class="flex items-center gap-2">
             <UiButton variant="outline" size="sm" @click="activeTab = 'settings'">
@@ -137,7 +151,7 @@ async function copyClusterId(id: string) {
 
         <UiTabsContent value="clusters" class="mt-6">
           <div v-if="clusters.length" class="overflow-x-auto rounded-xl border border-border bg-card/30">
-            <table class="w-full min-w-[640px] text-sm">
+            <table class="w-full min-w-[760px] text-sm">
               <thead>
                 <tr class="border-b border-border text-left">
                   <th class="px-4 py-2.5 font-mono text-[0.65rem] uppercase tracking-wider text-muted-foreground">Name</th>
@@ -146,6 +160,7 @@ async function copyClusterId(id: string) {
                   <th class="px-4 py-2.5 font-mono text-[0.65rem] uppercase tracking-wider text-muted-foreground">Instances</th>
                   <th class="px-4 py-2.5 font-mono text-[0.65rem] uppercase tracking-wider text-muted-foreground">Storage</th>
                   <th class="px-4 py-2.5 font-mono text-[0.65rem] uppercase tracking-wider text-muted-foreground">Databases</th>
+                  <th class="px-4 py-2.5 font-mono text-[0.65rem] uppercase tracking-wider text-muted-foreground">Tags</th>
                   <th class="px-4 py-2.5 font-mono text-[0.65rem] uppercase tracking-wider text-muted-foreground">Created</th>
                   <th class="px-4 py-2.5"></th>
                 </tr>
@@ -185,6 +200,10 @@ async function copyClusterId(id: string) {
                   </td>
                   <td class="px-4 py-2.5">
                     <span class="font-mono text-xs text-muted-foreground">{{ databaseCount(cluster.id) }}</span>
+                  </td>
+                  <td class="px-4 py-2.5">
+                    <TagList v-if="cluster.tags.length" :tags="cluster.tags" :max="2" />
+                    <span v-else class="font-mono text-[0.65rem] text-muted-foreground">—</span>
                   </td>
                   <td class="px-4 py-2.5">
                     <span class="font-mono text-xs text-muted-foreground">
@@ -258,6 +277,10 @@ async function copyClusterId(id: string) {
                 <div class="flex items-center justify-between rounded-lg border border-border/60 bg-background/50 px-3 py-2">
                   <span class="font-mono text-[0.7rem] uppercase tracking-wider text-muted-foreground">Project ID</span>
                   <span class="font-mono text-xs text-muted-foreground">{{ project.id }}</span>
+                </div>
+                <div class="rounded-lg border border-border/60 bg-background/50 px-3 py-2">
+                  <div class="mb-2 font-mono text-[0.7rem] uppercase tracking-wider text-muted-foreground">Tags</div>
+                  <TagInput v-model="projectTagsModel" placeholder="production, team:platform, …" />
                 </div>
               </div>
             </div>
