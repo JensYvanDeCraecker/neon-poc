@@ -252,6 +252,26 @@ Confirmation dialog requiring the user to type the resource name. Hard delete (n
 | OIDC client        | `openid-client` (via `nuxt-auth-utils`)      | Certified OIDC library                       |
 | Testing            | Vitest + Playwright                          | Nuxt-native                                  |
 
+### Repository layout
+
+The Nuxt app lives at the repo root — there is no `neon-frontend/` subpackage or npm workspace wrapper. Conventional Nuxt roots:
+
+- `app/` — Vue 3 pages, layouts, app-level config (Nuxt auto-discovers `app/pages/`, `app/layouts/`, etc.)
+- `components/` — shared Vue components (shadcn-vue-generated via the MCP server and custom)
+- `server/` — Nitro server code
+  - `server/api/v1/…` — REST handlers listed in §8
+  - `server/utils/…` — K8s client wrapper (label-scoping helper from §5), OIDC helper, Drizzle DB handle, auth/membership middleware
+- `server/db/` (or `drizzle/`) — Drizzle schema and migrations
+- `docs/superpowers/specs/` — design specs (this file)
+- `nuxt.config.ts`, `package.json`, `tsconfig.json`, `components.json` — root-level Nuxt / shadcn-vue config
+
+Env vars consumed at runtime:
+
+- `OIDC_ISSUER`, `OIDC_CLIENT_ID`, `OIDC_CLIENT_SECRET`, `OIDC_REDIRECT_URI`, `SESSION_SECRET` (see §7)
+- `K8S_DATA_NAMESPACE` — the single shared namespace CNPG resources live in (see §5)
+- `DATABASE_URL` — connection string for the separately-provisioned app Postgres (see §12 app-DB bootstrap)
+- `KUBECONFIG` or in-cluster service-account token — resolved automatically by `@kubernetes/client-node`
+
 ## 11. MVP Delivery Slice (phased)
 
 Each phase is independently demoable.
