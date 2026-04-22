@@ -31,7 +31,7 @@ const createOpen = ref(false)
   <div class="relative">
     <!-- Hero band with subtle grid background -->
     <section class="relative border-b border-border/80 bg-grid-fade">
-      <div class="mx-auto flex max-w-[1280px] flex-col gap-6 px-8 pb-10 pt-12">
+      <div class="mx-auto flex max-w-[1280px] flex-col gap-6 px-4 sm:px-6 lg:px-8 pb-10 pt-12">
         <div class="flex flex-col gap-1">
           <span class="font-mono text-[0.7rem] uppercase tracking-[0.2em] text-primary">
             {{ org?.name ?? '—' }} · Projects
@@ -63,7 +63,7 @@ const createOpen = ref(false)
       </div>
     </section>
 
-    <section class="mx-auto max-w-[1280px] px-8 py-8">
+    <section class="mx-auto max-w-[1280px] px-4 sm:px-6 lg:px-8 py-8">
       <div class="flex flex-wrap items-center gap-3">
         <div class="relative min-w-0 max-w-sm flex-1">
           <Search class="pointer-events-none absolute left-3 top-1/2 size-3.5 -translate-y-1/2 text-muted-foreground" />
@@ -95,7 +95,7 @@ const createOpen = ref(false)
       <!-- Empty state: there ARE projects, just none match the query -->
       <div
         v-else-if="projects.length"
-        class="mt-6 rounded-xl border border-dashed border-border bg-card/30 px-8 py-12 text-center"
+        class="mt-6 rounded-xl border border-dashed border-border bg-card/30 px-6 sm:px-8 py-12 text-center"
       >
         <p class="text-sm text-muted-foreground">
           No projects match <span class="font-mono text-foreground">"{{ query }}"</span>.
@@ -105,7 +105,7 @@ const createOpen = ref(false)
       <!-- Empty state: no projects at all -->
       <div
         v-else
-        class="mt-6 rounded-xl border border-dashed border-border bg-card/30 px-8 py-16 text-center"
+        class="mt-6 rounded-xl border border-dashed border-border bg-card/30 px-6 sm:px-8 py-16 text-center"
       >
         <div class="mx-auto flex size-12 items-center justify-center rounded-xl bg-primary/10 text-primary">
           <FolderGit2 class="size-5" />

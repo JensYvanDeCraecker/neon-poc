@@ -20,7 +20,7 @@ defineProps<{ withWord?: boolean }>()
         />
       </svg>
     </span>
-    <span v-if="withWord" class="flex items-baseline gap-1.5 leading-none">
+    <span v-if="withWord" class="hidden sm:flex items-baseline gap-1.5 leading-none">
       <span class="text-[0.95rem] font-semibold tracking-tight text-foreground">neon</span>
       <span class="font-mono text-[0.7rem] text-muted-foreground">/poc</span>
     </span>

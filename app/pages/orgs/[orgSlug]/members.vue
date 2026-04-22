@@ -48,8 +48,8 @@ function copyToken(tok: string) {
 <template>
   <div v-if="org" class="relative">
     <section class="relative border-b border-border/80 bg-grid-fade">
-      <div class="mx-auto flex max-w-[1280px] flex-col gap-4 px-8 pb-8 pt-10">
-        <div class="flex items-end justify-between gap-4">
+      <div class="mx-auto flex max-w-[1280px] flex-col gap-4 px-4 sm:px-6 lg:px-8 pb-8 pt-10">
+        <div class="flex flex-wrap items-end justify-between gap-4">
           <div>
             <span class="font-mono text-[0.7rem] uppercase tracking-[0.2em] text-primary">{{ org.name }} · Members</span>
             <h1 class="mt-1 text-3xl font-semibold tracking-tight text-foreground">Members</h1>
@@ -65,9 +65,9 @@ function copyToken(tok: string) {
       </div>
     </section>
 
-    <section class="mx-auto max-w-[1280px] px-8 py-6 space-y-6">
-      <div class="overflow-hidden rounded-xl border border-border bg-card/30">
-        <table class="w-full text-sm">
+    <section class="mx-auto max-w-[1280px] px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+      <div class="overflow-x-auto rounded-xl border border-border bg-card/30">
+        <table class="w-full min-w-[640px] text-sm">
           <thead>
             <tr class="border-b border-border text-left">
               <th class="px-4 py-2.5 font-mono text-[0.65rem] uppercase tracking-wider text-muted-foreground">Member</th>
@@ -124,8 +124,8 @@ function copyToken(tok: string) {
         <p class="mt-1 text-xs text-muted-foreground">
           Copy the invitation token and share it with the invitee to accept.
         </p>
-        <div class="mt-3 overflow-hidden rounded-xl border border-border bg-card/30">
-          <table class="w-full text-sm">
+        <div class="mt-3 overflow-x-auto rounded-xl border border-border bg-card/30">
+          <table class="w-full min-w-[640px] text-sm">
             <tbody>
               <tr v-for="inv in mockInvitations" :key="inv.token" class="border-b border-border/60 last:border-b-0">
                 <td class="px-4 py-3">

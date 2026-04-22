@@ -31,6 +31,10 @@ const crumbs = computed(() => {
 })
 
 const createOrgDialogOpen = ref(false)
+const mobileNavOpen = ref(false)
+// Auto-close the mobile drawer whenever the route changes, so tapping a nav
+// link actually navigates *and* closes the overlay in one gesture.
+watch(() => route.fullPath, () => { mobileNavOpen.value = false })
 </script>
 
 <template>
@@ -39,9 +43,21 @@ const createOrgDialogOpen = ref(false)
       :org-slug="orgSlug"
       :crumbs="crumbs"
       @request-create-org="createOrgDialogOpen = true"
+      @toggle-nav="mobileNavOpen = true"
     />
     <div class="flex flex-1 min-h-0">
-      <AppSidebar :org-slug="orgSlug" />
+      <!-- Desktop: persistent sidebar. Hidden below lg. -->
+      <div class="sticky top-14 hidden h-[calc(100vh-3.5rem)] w-[240px] shrink-0 lg:block">
+        <AppSidebar :org-slug="orgSlug" />
+      </div>
+      <!-- Mobile/tablet: sidebar opens as a left drawer. -->
+      <UiSheet v-model:open="mobileNavOpen">
+        <UiSheetContent side="left" class="w-[280px] p-0 lg:hidden">
+          <UiSheetTitle class="sr-only">Navigation</UiSheetTitle>
+          <UiSheetDescription class="sr-only">Organization navigation</UiSheetDescription>
+          <AppSidebar :org-slug="orgSlug" />
+        </UiSheetContent>
+      </UiSheet>
       <main class="flex-1 min-w-0">
         <slot />
       </main>

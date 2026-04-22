@@ -27,7 +27,7 @@ function roleBadge(orgId: string): string {
     <UiPopoverTrigger as-child>
       <button
         type="button"
-        class="group/org inline-flex h-9 min-w-[200px] items-center justify-between gap-2 rounded-lg border border-border bg-card/60 px-2.5 text-sm transition-colors hover:bg-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring aria-expanded:bg-card"
+        class="group/org inline-flex h-9 min-w-0 max-w-[200px] sm:max-w-none sm:min-w-[200px] items-center justify-between gap-2 rounded-lg border border-border bg-card/60 px-2.5 text-sm transition-colors hover:bg-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring aria-expanded:bg-card"
         :aria-expanded="open"
       >
         <div class="flex items-center gap-2 min-w-0">

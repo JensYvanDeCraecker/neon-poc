@@ -24,7 +24,7 @@ async function doDelete() {
 <template>
   <div v-if="org" class="relative">
     <section class="relative border-b border-border/80 bg-grid-fade">
-      <div class="mx-auto flex max-w-[1280px] flex-col gap-2 px-8 pb-8 pt-10">
+      <div class="mx-auto flex max-w-[1280px] flex-col gap-2 px-4 sm:px-6 lg:px-8 pb-8 pt-10">
         <span class="font-mono text-[0.7rem] uppercase tracking-[0.2em] text-primary">{{ org.name }} · Settings</span>
         <h1 class="text-3xl font-semibold tracking-tight text-foreground">Settings</h1>
         <p class="text-sm text-muted-foreground">
@@ -33,7 +33,7 @@ async function doDelete() {
       </div>
     </section>
 
-    <section class="mx-auto max-w-[1280px] px-8 py-6">
+    <section class="mx-auto max-w-[1280px] px-4 sm:px-6 lg:px-8 py-6">
       <div class="grid gap-4 lg:grid-cols-3">
         <div class="rounded-xl border border-border bg-card/40 p-5 lg:col-span-2">
           <h3 class="text-sm font-semibold text-foreground">General</h3>

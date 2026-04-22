@@ -100,7 +100,7 @@ const mockEvents = computed(() => {
   <div v-if="cluster && project && org" class="relative">
     <!-- Hero -->
     <section class="relative overflow-hidden border-b border-border/80 bg-grid-fade">
-      <div class="mx-auto flex max-w-[1280px] flex-col gap-6 px-8 pb-8 pt-10">
+      <div class="mx-auto flex max-w-[1280px] flex-col gap-6 px-4 sm:px-6 lg:px-8 pb-8 pt-10">
         <div class="flex flex-wrap items-start justify-between gap-4">
           <div class="min-w-0">
             <div class="flex items-center gap-2 font-mono text-[0.7rem] uppercase tracking-[0.2em] text-muted-foreground">
@@ -149,7 +149,7 @@ const mockEvents = computed(() => {
       </div>
     </section>
 
-    <section class="mx-auto max-w-[1280px] px-8 py-6">
+    <section class="mx-auto max-w-[1280px] px-4 sm:px-6 lg:px-8 py-6">
       <UiTabs v-model="activeTab" class="w-full">
         <UiTabsList class="bg-transparent border-b border-border/80 rounded-none w-full justify-start p-0 h-auto">
           <UiTabsTrigger
@@ -305,8 +305,8 @@ const mockEvents = computed(() => {
             </UiButton>
           </div>
 
-          <div v-if="databases.length" class="mt-4 overflow-hidden rounded-xl border border-border bg-card/30">
-            <table class="w-full text-sm">
+          <div v-if="databases.length" class="mt-4 overflow-x-auto rounded-xl border border-border bg-card/30">
+            <table class="w-full min-w-[640px] text-sm">
               <thead>
                 <tr class="border-b border-border text-left">
                   <th class="px-4 py-2.5 font-mono text-[0.65rem] uppercase tracking-wider text-muted-foreground">Name</th>
@@ -363,7 +363,7 @@ const mockEvents = computed(() => {
               </tbody>
             </table>
           </div>
-          <div v-else class="mt-4 rounded-xl border border-dashed border-border bg-card/30 px-8 py-16 text-center">
+          <div v-else class="mt-4 rounded-xl border border-dashed border-border bg-card/30 px-6 sm:px-8 py-16 text-center">
             <div class="mx-auto flex size-12 items-center justify-center rounded-xl bg-primary/10 text-primary">
               <Database class="size-5" />
             </div>
@@ -386,7 +386,7 @@ const mockEvents = computed(() => {
             <!-- Empty state when there are no databases to connect to -->
             <div
               v-if="!databases.length"
-              class="rounded-xl border border-dashed border-border bg-card/30 px-8 py-12 text-center"
+              class="rounded-xl border border-dashed border-border bg-card/30 px-6 sm:px-8 py-12 text-center"
             >
               <div class="mx-auto flex size-12 items-center justify-center rounded-xl bg-primary/10 text-primary">
                 <Database class="size-5" />
@@ -564,8 +564,8 @@ const mockEvents = computed(() => {
     />
   </div>
 
-  <div v-else class="mx-auto max-w-[1280px] px-8 py-16">
-    <div class="rounded-xl border border-dashed border-border bg-card/30 px-8 py-16 text-center">
+  <div v-else class="mx-auto max-w-[1280px] px-4 sm:px-6 lg:px-8 py-16">
+    <div class="rounded-xl border border-dashed border-border bg-card/30 px-6 sm:px-8 py-16 text-center">
       <p class="text-sm text-muted-foreground">Cluster not found.</p>
     </div>
   </div>

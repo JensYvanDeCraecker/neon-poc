@@ -95,7 +95,7 @@ async function submit() {
           </p>
         </div>
 
-        <div class="grid grid-cols-2 gap-4">
+        <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <div class="space-y-1.5">
             <UiLabel>Postgres version</UiLabel>
             <div class="grid grid-cols-3 gap-1.5">

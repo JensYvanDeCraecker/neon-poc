@@ -59,7 +59,7 @@ function copyId(id: string) {
   <div v-if="project && org" class="relative">
     <!-- Hero -->
     <section class="relative border-b border-border/80 bg-grid-fade">
-      <div class="mx-auto flex max-w-[1280px] flex-col gap-6 px-8 pb-8 pt-10">
+      <div class="mx-auto flex max-w-[1280px] flex-col gap-6 px-4 sm:px-6 lg:px-8 pb-8 pt-10">
         <div class="flex flex-wrap items-start justify-between gap-4">
           <div class="min-w-0">
             <div class="flex items-center gap-2 font-mono text-[0.7rem] uppercase tracking-[0.2em] text-muted-foreground">
@@ -97,7 +97,7 @@ function copyId(id: string) {
       </div>
     </section>
 
-    <section class="mx-auto max-w-[1280px] px-8 py-6">
+    <section class="mx-auto max-w-[1280px] px-4 sm:px-6 lg:px-8 py-6">
       <!-- Tabs -->
       <UiTabs v-model="activeTab" class="w-full">
         <UiTabsList class="bg-transparent border-b border-border/80 rounded-none w-full justify-start p-0 h-auto">
@@ -117,8 +117,8 @@ function copyId(id: string) {
         </UiTabsList>
 
         <UiTabsContent value="clusters" class="mt-6">
-          <div v-if="clusters.length" class="overflow-hidden rounded-xl border border-border bg-card/30">
-            <table class="w-full text-sm">
+          <div v-if="clusters.length" class="overflow-x-auto rounded-xl border border-border bg-card/30">
+            <table class="w-full min-w-[640px] text-sm">
               <thead>
                 <tr class="border-b border-border text-left">
                   <th class="px-4 py-2.5 font-mono text-[0.65rem] uppercase tracking-wider text-muted-foreground">Name</th>
@@ -201,7 +201,7 @@ function copyId(id: string) {
               </tbody>
             </table>
           </div>
-          <div v-else class="rounded-xl border border-dashed border-border bg-card/30 px-8 py-16 text-center">
+          <div v-else class="rounded-xl border border-dashed border-border bg-card/30 px-6 sm:px-8 py-16 text-center">
             <div class="mx-auto flex size-12 items-center justify-center rounded-xl bg-primary/10 text-primary">
               <Cpu class="size-5" />
             </div>
@@ -284,8 +284,8 @@ function copyId(id: string) {
     />
   </div>
 
-  <div v-else class="mx-auto max-w-[1280px] px-8 py-16">
-    <div class="rounded-xl border border-dashed border-border bg-card/30 px-8 py-16 text-center">
+  <div v-else class="mx-auto max-w-[1280px] px-4 sm:px-6 lg:px-8 py-16">
+    <div class="rounded-xl border border-dashed border-border bg-card/30 px-6 sm:px-8 py-16 text-center">
       <p class="text-sm text-muted-foreground">Project not found.</p>
     </div>
   </div>

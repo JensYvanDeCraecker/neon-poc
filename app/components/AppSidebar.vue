@@ -27,7 +27,7 @@ function isActive(item: NavItem): boolean {
 
 <template>
   <aside
-    class="sticky top-14 flex h-[calc(100vh-3.5rem)] w-[240px] shrink-0 flex-col border-r border-border/80 bg-sidebar"
+    class="flex h-full w-full flex-col border-r border-border/80 bg-sidebar"
   >
     <!-- Org header block -->
     <div class="px-4 pt-4 pb-3">
