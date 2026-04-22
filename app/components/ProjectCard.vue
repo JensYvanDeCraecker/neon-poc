@@ -31,7 +31,7 @@ const to = computed(() => `/orgs/${props.orgSlug}/projects/${props.project.slug}
           <span class="font-mono text-xs text-muted-foreground">/{{ project.slug }}</span>
         </div>
         <p class="mt-1 font-mono text-[0.7rem] uppercase tracking-wider text-muted-foreground">
-          created {{ relativeTime(project.createdAt) }}
+          created <TimeAgo :iso="project.createdAt" />
         </p>
       </div>
       <ArrowUpRight

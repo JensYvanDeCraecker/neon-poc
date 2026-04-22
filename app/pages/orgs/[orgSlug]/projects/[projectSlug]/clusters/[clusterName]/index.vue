@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import {
-  Plus, Database, MoreHorizontal, Trash2, Copy, Cpu, Settings, Eye, EyeOff,
+  Plus, Database, MoreHorizontal, Trash2, Copy, Check, Cpu, Settings, Eye, EyeOff,
   Activity, HardDrive, Network, CheckCircle2, Circle, GitBranch, Zap, Shield,
 } from 'lucide-vue-next'
 import { toast } from 'vue-sonner'
@@ -73,10 +73,26 @@ async function doDeleteDb() {
   deleteDbTarget.value = null
 }
 
-async function copy(text: string, label = 'Copied') {
+// One copy-feedback ref per button so each tooltip flashes independently.
+const copiedClusterId = useCopyFeedback()
+const copiedDsn = useCopyFeedback()
+const copiedPsql = useCopyFeedback()
+
+async function copyWithFeedback(text: string, fb: { flash: () => void }) {
   try {
     await navigator.clipboard.writeText(text)
-    toast.success(label)
+    fb.flash()
+  } catch {
+    toast.error('Copy failed')
+  }
+}
+
+// Toast-only copy for places where there's no tooltip trigger to flash
+// — e.g., dropdown menu items that dismiss on select.
+async function copyToast(text: string, toastLabel: string) {
+  try {
+    await navigator.clipboard.writeText(text)
+    toast.success(toastLabel)
   } catch {
     toast.error('Copy failed')
   }
@@ -136,10 +152,20 @@ const mockEvents = computed(() => {
             </div>
           </div>
           <div class="flex items-center gap-2">
-            <UiButton variant="outline" size="sm" @click="copy(cluster.id, 'Copied cluster ID')">
-              <Copy class="size-3.5" />
-              Copy ID
-            </UiButton>
+            <Hint
+              :label="copiedClusterId.copied.value ? 'Copied' : `Copy cluster ID · ${cluster.id}`"
+              :open="copiedClusterId.copied.value || undefined"
+            >
+              <UiButton
+                variant="outline"
+                size="sm"
+                @click="copyWithFeedback(cluster.id, copiedClusterId)"
+              >
+                <Check v-if="copiedClusterId.copied.value" class="size-3.5" />
+                <Copy v-else class="size-3.5" />
+                {{ copiedClusterId.copied.value ? 'Copied' : 'Copy ID' }}
+              </UiButton>
+            </Hint>
             <UiButton size="sm" @click="() => { activeTab = 'databases'; createDbOpen = true }">
               <Plus class="size-3.5" />
               New database
@@ -333,20 +359,24 @@ const mockEvents = computed(() => {
                     <span class="font-mono text-xs text-muted-foreground">{{ formatMiB(db.sizeMiB) }}</span>
                   </td>
                   <td class="px-4 py-2.5">
-                    <span class="font-mono text-xs text-muted-foreground">{{ relativeTime(db.createdAt) }}</span>
+                    <span class="font-mono text-xs text-muted-foreground">
+                      <TimeAgo :iso="db.createdAt" />
+                    </span>
                   </td>
                   <td class="px-4 py-2.5 text-right">
                     <UiDropdownMenu>
-                      <UiDropdownMenuTrigger as-child>
-                        <button
-                          type="button"
-                          class="grid size-7 place-items-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
-                        >
-                          <MoreHorizontal class="size-3.5" />
-                        </button>
-                      </UiDropdownMenuTrigger>
+                      <Hint label="More actions">
+                        <UiDropdownMenuTrigger as-child>
+                          <button
+                            type="button"
+                            class="grid size-7 place-items-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+                          >
+                            <MoreHorizontal class="size-3.5" />
+                          </button>
+                        </UiDropdownMenuTrigger>
+                      </Hint>
                       <UiDropdownMenuContent align="end" class="w-[160px]">
-                        <UiDropdownMenuItem @select="copy(db.id, 'Copied database ID')">
+                        <UiDropdownMenuItem @select="copyToast(db.id, 'Copied database ID')">
                           Copy database ID
                         </UiDropdownMenuItem>
                         <UiDropdownMenuSeparator />
@@ -448,12 +478,20 @@ const mockEvents = computed(() => {
               <div>
                 <div class="flex items-center justify-between">
                   <div class="font-mono text-[0.65rem] uppercase tracking-[0.18em] text-muted-foreground">Connection string</div>
-                  <button
-                    class="inline-flex items-center gap-1.5 rounded-md border border-border bg-card px-2 py-0.5 font-mono text-[0.7rem] text-muted-foreground transition-colors hover:border-primary/50 hover:text-foreground"
-                    @click="copy(connection?.dsn ?? '', 'DSN copied')"
+                  <Hint
+                    :label="copiedDsn.copied.value ? 'Copied' : 'Copy DSN to clipboard'"
+                    :open="copiedDsn.copied.value || undefined"
                   >
-                    <Copy class="size-3" /> copy
-                  </button>
+                    <button
+                      class="inline-flex items-center gap-1.5 rounded-md border border-border bg-card px-2 py-0.5 font-mono text-[0.7rem] transition-colors hover:border-primary/50 hover:text-foreground"
+                      :class="copiedDsn.copied.value ? 'text-primary' : 'text-muted-foreground'"
+                      @click="copyWithFeedback(connection?.dsn ?? '', copiedDsn)"
+                    >
+                      <Check v-if="copiedDsn.copied.value" class="size-3" />
+                      <Copy v-else class="size-3" />
+                      {{ copiedDsn.copied.value ? 'copied' : 'copy' }}
+                    </button>
+                  </Hint>
                 </div>
                 <div class="relative mt-2 overflow-hidden rounded-xl border border-border bg-background">
                   <div class="pointer-events-none absolute inset-0 bg-dots-fade opacity-50" />
@@ -462,14 +500,16 @@ const mockEvents = computed(() => {
                     <pre class="flex-1 overflow-x-auto font-mono text-sm text-foreground leading-relaxed whitespace-pre">postgres://<span class="text-primary">{{ connection?.role }}</span>:<span
                       :class="passwordVisible ? 'text-[var(--status-provisioning)]' : 'text-muted-foreground select-none'"
                     >{{ passwordVisible ? connection?.password : '•'.repeat((connection?.password ?? '').length) }}</span>@<span class="text-foreground">{{ connection?.host }}</span>:<span class="text-muted-foreground">5432</span>/<span class="text-foreground">{{ connection?.database }}</span>?sslmode=require</pre>
-                    <button
-                      class="grid size-7 shrink-0 place-items-center rounded-md border border-transparent text-muted-foreground transition-colors hover:border-border hover:bg-muted hover:text-foreground"
-                      :aria-label="passwordVisible ? 'Hide password' : 'Reveal password'"
-                      @click="passwordVisible = !passwordVisible"
-                    >
-                      <Eye v-if="!passwordVisible" class="size-3.5" />
-                      <EyeOff v-else class="size-3.5" />
-                    </button>
+                    <Hint :label="passwordVisible ? 'Hide password' : 'Reveal password'">
+                      <button
+                        class="grid size-7 shrink-0 place-items-center rounded-md border border-transparent text-muted-foreground transition-colors hover:border-border hover:bg-muted hover:text-foreground"
+                        :aria-label="passwordVisible ? 'Hide password' : 'Reveal password'"
+                        @click="passwordVisible = !passwordVisible"
+                      >
+                        <Eye v-if="!passwordVisible" class="size-3.5" />
+                        <EyeOff v-else class="size-3.5" />
+                      </button>
+                    </Hint>
                   </div>
                 </div>
               </div>
@@ -478,12 +518,20 @@ const mockEvents = computed(() => {
               <div>
                 <div class="flex items-center justify-between">
                   <div class="font-mono text-[0.65rem] uppercase tracking-[0.18em] text-muted-foreground">psql one-liner</div>
-                  <button
-                    class="inline-flex items-center gap-1.5 rounded-md border border-border bg-card px-2 py-0.5 font-mono text-[0.7rem] text-muted-foreground transition-colors hover:border-primary/50 hover:text-foreground"
-                    @click="copy(connection?.psql ?? '', 'psql command copied')"
+                  <Hint
+                    :label="copiedPsql.copied.value ? 'Copied' : 'Copy psql command to clipboard'"
+                    :open="copiedPsql.copied.value || undefined"
                   >
-                    <Copy class="size-3" /> copy
-                  </button>
+                    <button
+                      class="inline-flex items-center gap-1.5 rounded-md border border-border bg-card px-2 py-0.5 font-mono text-[0.7rem] transition-colors hover:border-primary/50 hover:text-foreground"
+                      :class="copiedPsql.copied.value ? 'text-primary' : 'text-muted-foreground'"
+                      @click="copyWithFeedback(connection?.psql ?? '', copiedPsql)"
+                    >
+                      <Check v-if="copiedPsql.copied.value" class="size-3" />
+                      <Copy v-else class="size-3" />
+                      {{ copiedPsql.copied.value ? 'copied' : 'copy' }}
+                    </button>
+                  </Hint>
                 </div>
                 <div class="mt-2 overflow-hidden rounded-xl border border-border bg-background px-4 py-3">
                   <pre class="overflow-x-auto font-mono text-sm text-foreground whitespace-pre"><span class="text-primary">psql</span> "postgres://<span class="text-primary">{{ connection?.role }}</span>:<span

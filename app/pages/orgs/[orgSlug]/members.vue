@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { UserPlus, Mail, Copy } from 'lucide-vue-next'
+import { UserPlus, Mail, Copy, Check } from 'lucide-vue-next'
 import { toast } from 'vue-sonner'
 
 const route = useRoute()
@@ -39,9 +39,10 @@ function invite() {
     description: 'In the real app this would issue a token and email it to the invitee.',
   })
 }
+const copiedToken = useCopyFeedback()
 function copyToken(tok: string) {
   navigator.clipboard.writeText(tok).catch(() => {})
-  toast.success('Invitation token copied')
+  copiedToken.flash()
 }
 </script>
 
@@ -140,13 +141,20 @@ function copyToken(tok: string) {
                   <span class="font-mono text-[0.7rem] uppercase tracking-wider text-muted-foreground">{{ inv.role }}</span>
                 </td>
                 <td class="px-4 py-3">
-                  <button
-                    class="inline-flex items-center gap-1.5 rounded-md border border-border bg-background px-2 py-1 font-mono text-[0.7rem] text-muted-foreground transition-colors hover:border-primary/50 hover:text-foreground"
-                    @click="copyToken(inv.token)"
+                  <Hint
+                    :label="copiedToken.copied.value ? 'Copied' : 'Copy invitation token'"
+                    :open="copiedToken.copied.value || undefined"
                   >
-                    <Copy class="size-3" />
-                    {{ inv.token }}
-                  </button>
+                    <button
+                      class="inline-flex items-center gap-1.5 rounded-md border border-border bg-background px-2 py-1 font-mono text-[0.7rem] transition-colors hover:border-primary/50 hover:text-foreground"
+                      :class="copiedToken.copied.value ? 'text-primary' : 'text-muted-foreground'"
+                      @click="copyToken(inv.token)"
+                    >
+                      <Check v-if="copiedToken.copied.value" class="size-3" />
+                      <Copy v-else class="size-3" />
+                      {{ inv.token }}
+                    </button>
+                  </Hint>
                 </td>
               </tr>
             </tbody>

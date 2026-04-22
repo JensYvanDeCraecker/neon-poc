@@ -9,10 +9,13 @@ Design spec: [docs/superpowers/specs/2026-04-22-neon-control-panel-design.md](do
 - **Scrub K8s/CNPG vocabulary from user-facing UI copy** — no "namespace", "CR", "operator", "pod", "Kubernetes", "CNPG" in labels, descriptions, tooltips, or empty states. The platform is presented as managed Postgres; deployment details are hidden by design. Source-code comments may mention K8s freely.
 - **Spotlight/glow effects (`v-spotlight` + `<SpotlightGlow>`) go only on clickable surfaces** — applying them to passive cards creates false affordance.
 - **Deletion policy is refuse-while-non-empty** at org / project / cluster levels.
+- **Success feedback stays inline** (tooltip + icon swap via `useCopyFeedback`, or equivalent local signal). Toasts are reserved for errors and async failures — don't double-notify with both.
 
 ## Architecture seam (prototype → real backend)
 
 Mock store: `useState('neon-poc:mock-store', seed)` in [app/composables/useMockStore.ts](app/composables/useMockStore.ts). Feature composables (`useOrgs`, `useProjects`, `useClusters`, `useDatabases`, `useMe`) are the API seam — swapping in `$fetch('/api/v1/...')` replaces those files, not pages.
+
+Reusable UI primitives (prefer these to rolling new ones): `<Hint label="…">` wraps shadcn Tooltip with one-line ergonomics; `<TimeAgo :iso="…">` renders relative-with-absolute-on-hover; `<SpotlightGlow>` + `v-spotlight` directive for cursor-tracking glow (clickable surfaces only); `useCopyFeedback()` for button-level copy confirmation.
 
 ## Stack gotchas
 
@@ -20,6 +23,7 @@ Mock store: `useState('neon-poc:mock-store', seed)` in [app/composables/useMockS
 - New Nuxt plugins (`app/plugins/*.ts`) do NOT register via HMR — restart `npm run dev`.
 - Directives used inside `<template>` must live in *universal* plugin files. `.client.ts` breaks SSR with `Cannot read properties of undefined (reading 'getSSRProps')`.
 - CSS `mask-image` applies to all descendants of its element — put decorative masks on a `::before` layer with `isolation: isolate` + `z-index: -1` so content stays unmasked (pattern: `.bg-grid-fade` in [app/assets/css/tailwind.css](app/assets/css/tailwind.css)).
+- Radix/reka-ui controlled props (`open`, `value`, etc.) release to their default behavior only when passed `undefined`. For *sometimes-controlled* usage (e.g. force a tooltip open briefly), bind `flag || undefined` — a literal `false` locks the component in controlled-closed mode.
 
 ## Design tokens
 

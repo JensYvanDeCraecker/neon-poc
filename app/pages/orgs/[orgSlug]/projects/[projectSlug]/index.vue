@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import {
-  Plus, Database, MoreHorizontal, Trash2, Copy, Cpu, Settings,
+  Plus, Database, MoreHorizontal, Trash2, Copy, Check, Cpu, Settings,
 } from 'lucide-vue-next'
 import { toast } from 'vue-sonner'
 
@@ -49,9 +49,21 @@ async function doDeleteProject() {
   await navigateTo(`/orgs/${org.value.slug}/projects`)
 }
 
+const copiedProjectId = useCopyFeedback()
 function copyId(id: string) {
   navigator.clipboard.writeText(id).catch(() => {})
-  toast('Copied project ID', { description: id.slice(0, 8) + '…' })
+  copiedProjectId.flash()
+}
+
+// Dropdown-menu copy: the menu dismisses on select so there's no element to
+// flash a tooltip against — a toast is the only visible confirmation.
+async function copyClusterId(id: string) {
+  try {
+    await navigator.clipboard.writeText(id)
+    toast.success('Copied cluster ID')
+  } catch {
+    toast.error('Copy failed')
+  }
 }
 </script>
 
@@ -71,13 +83,20 @@ function copyId(id: string) {
             </div>
             <div class="mt-1 flex items-baseline gap-3">
               <h1 class="text-3xl font-semibold tracking-tight text-foreground">{{ project.name }}</h1>
-              <button
-                class="inline-flex items-center gap-1 rounded-md border border-transparent px-1.5 py-0.5 font-mono text-[0.7rem] text-muted-foreground transition-colors hover:border-border hover:bg-muted hover:text-foreground"
-                @click="copyId(project.id)"
+              <Hint
+                :label="copiedProjectId.copied.value ? 'Copied' : `Copy project ID · ${project.id}`"
+                :open="copiedProjectId.copied.value || undefined"
               >
-                <span class="truncate max-w-[12rem]">{{ project.id.slice(0, 8) }}…{{ project.id.slice(-4) }}</span>
-                <Copy class="size-3" />
-              </button>
+                <button
+                  class="inline-flex items-center gap-1 rounded-md border border-transparent px-1.5 py-0.5 font-mono text-[0.7rem] transition-colors hover:border-border hover:bg-muted hover:text-foreground"
+                  :class="copiedProjectId.copied.value ? 'text-primary' : 'text-muted-foreground'"
+                  @click="copyId(project.id)"
+                >
+                  <span class="truncate max-w-[12rem]">{{ project.id.slice(0, 8) }}…{{ project.id.slice(-4) }}</span>
+                  <Check v-if="copiedProjectId.copied.value" class="size-3" />
+                  <Copy v-else class="size-3" />
+                </button>
+              </Hint>
             </div>
             <p class="mt-2 text-sm text-muted-foreground">
               Created {{ relativeTime(project.createdAt) }} · {{ clusters.length }} cluster{{ clusters.length === 1 ? '' : 's' }}
@@ -168,23 +187,27 @@ function copyId(id: string) {
                     <span class="font-mono text-xs text-muted-foreground">{{ databaseCount(cluster.id) }}</span>
                   </td>
                   <td class="px-4 py-2.5">
-                    <span class="font-mono text-xs text-muted-foreground">{{ relativeTime(cluster.createdAt) }}</span>
+                    <span class="font-mono text-xs text-muted-foreground">
+                      <TimeAgo :iso="cluster.createdAt" />
+                    </span>
                   </td>
                   <td class="px-4 py-2.5 text-right">
                     <UiDropdownMenu>
-                      <UiDropdownMenuTrigger as-child>
-                        <button
-                          type="button"
-                          class="grid size-7 place-items-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
-                        >
-                          <MoreHorizontal class="size-3.5" />
-                        </button>
-                      </UiDropdownMenuTrigger>
+                      <Hint label="More actions">
+                        <UiDropdownMenuTrigger as-child>
+                          <button
+                            type="button"
+                            class="grid size-7 place-items-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+                          >
+                            <MoreHorizontal class="size-3.5" />
+                          </button>
+                        </UiDropdownMenuTrigger>
+                      </Hint>
                       <UiDropdownMenuContent align="end" class="w-[180px]">
                         <UiDropdownMenuItem @select="navigateTo(`/orgs/${orgSlug}/projects/${projectSlug}/clusters/${cluster.name}`)">
                           Open
                         </UiDropdownMenuItem>
-                        <UiDropdownMenuItem @select="copyId(cluster.id)">
+                        <UiDropdownMenuItem @select="copyClusterId(cluster.id)">
                           Copy cluster ID
                         </UiDropdownMenuItem>
                         <UiDropdownMenuSeparator />
