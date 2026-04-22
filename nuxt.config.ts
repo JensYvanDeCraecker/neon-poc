@@ -7,18 +7,17 @@ export default defineNuxtConfig({
     plugins: [tailwindcss()],
   },
   modules: ['shadcn-nuxt'],
+  app: {
+    head: {
+      htmlAttrs: { class: 'dark' },
+      title: 'neon-poc · control panel',
+      meta: [
+        { name: 'description', content: 'Neon-inspired Postgres control panel prototype' },
+      ],
+    },
+  },
   shadcn: {
-    /**
-     * Prefix for all the imported component.
-     * @default "Ui"
-     */
     prefix: 'Ui',
-    /**
-     * Directory that the component lives in.
-     * Will respect the Nuxt aliases.
-     * @link https://nuxt.com/docs/api/nuxt-config#alias
-     * @default "@/components/ui"
-     */
     componentDir: '@/components/ui',
   },
 })

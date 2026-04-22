@@ -52,7 +52,7 @@ User ──── Membership ──── Org
 - `orgs` — `id`, `slug`, `name`, `created_at`
 - `memberships` — `user_id`, `org_id`, `role` (`owner` / `admin` / `member`); unique `(user_id, org_id)`
 - `projects` — `id`, `org_id`, `slug`, `name`, `created_at`
-- `clusters` — `id`, `project_id`, `name`, `cnpg_cr_name`, `desired_instances`, `pg_version`, `storage_size`, `created_at`
+- `clusters` — `id`, `project_id`, `name`, `cnpg_cr_name`, `desired_instances`, `pg_version`, `storage_size`, `wal_storage_size` (nullable — null means WAL lives on the data volume), `app_role_password_encrypted`, `created_at`
 - `databases` — `id`, `cluster_id`, `name`, `cnpg_db_cr_name`, `owner_role`, `created_at`
 - `invitations` — `id`, `org_id`, `email`, `role`, `token`, `expires_at`
 
@@ -129,6 +129,42 @@ One service account, bound via a namespace-scoped `Role` (NOT a `ClusterRole`) i
 
 Because the binding is a `RoleBinding` inside one namespace, the control plane has **no ability to touch anything elsewhere in the K8s cluster** — a meaningful blast-radius reduction over a `ClusterRole`-based design.
 
+### Per-cluster connection role
+
+The CNPG-generated `<cluster-cr>-app` role is **not** surfaced to end users. Instead, on successful cluster provisioning the control panel connects as the superuser (read from the `<cluster-cr>-superuser` Secret), bootstraps a dedicated connection role, and owns that role's credentials going forward.
+
+The role attributes are chosen to make the control panel the only way to change the **set** of databases in a cluster:
+
+```sql
+-- Executed once, on first reconciliation of the cluster
+CREATE ROLE <cluster_slug>_app
+    WITH LOGIN
+    PASSWORD '<random 24-char>'
+    NOCREATEDB NOCREATEROLE NOSUPERUSER NOBYPASSRLS NOREPLICATION;
+```
+
+For every database created through the control panel:
+
+```sql
+-- Runs as superuser
+CREATE DATABASE "<db_name>" OWNER "<managed_owner>";
+GRANT CONNECT, TEMPORARY ON DATABASE "<db_name>" TO "<cluster_slug>_app";
+\c "<db_name>"
+GRANT USAGE, CREATE ON SCHEMA public TO "<cluster_slug>_app";
+ALTER DEFAULT PRIVILEGES FOR ROLE "<managed_owner>"
+    IN SCHEMA public GRANT ALL ON TABLES TO "<cluster_slug>_app";
+```
+
+**Why this shape:**
+- `NOCREATEDB` prevents `CREATE DATABASE` via psql.
+- Databases are **not** owned by the connection role; an internal `<cluster_slug>_owner` role owns them. Only the owner (or a superuser) can `DROP DATABASE` or `ALTER DATABASE ... RENAME TO`, so the connection role can't do either.
+- `NOCREATEROLE` prevents a user from escalating by creating new roles.
+- `NOBYPASSRLS` keeps row-level security honest if anyone later enables it.
+
+The connection role's password is stored in the app DB, encrypted at rest with the key read from `SESSION_SECRET` (acceptable for MVP; a KMS integration is a post-MVP upgrade). The CNPG-generated `<cluster-cr>-app` role is ignored — it exists but we never issue it credentials from the UI. The superuser Secret is read on-demand for DDL only; it is never surfaced.
+
+The role name pattern: lowercase cluster name with dashes converted to underscores + `_app` suffix (e.g., `analytics_replica_app`). Role names are unique within a Postgres cluster, so cluster-scoped uniqueness suffices.
+
 ## 6. Multi-Tenancy Model
 
 Authorization lives in the control plane, not in K8s:
@@ -192,7 +228,8 @@ POST   /clusters/:clusterId/databases
 GET    /databases/:databaseId
 DELETE /databases/:databaseId
 
-GET    /clusters/:clusterId/connection       # DSN + psql cmd, pulled from K8s Secret
+GET    /clusters/:clusterId/connection       # role, host, port, DSN, psql for a given database
+GET    /clusters/:clusterId/connection?database=<name>   # same, scoped to a specific database
 ```
 
 Resource IDs in the app DB are UUIDs; CR names are derived from them. Cluster GET returns both our own metadata and live K8s status (phase, ready replicas, recent events).
@@ -220,14 +257,14 @@ Grid of project cards — name, slug, `N clusters`, last activity, "New Project"
 - Breadcrumb: `Org / Project / Cluster`
 - Hero: cluster name, status badge, instances, PG version, storage
 - Tabs: `Overview`, `Databases`, `Connection`, `Settings`
-- `Connection` tab: copyable DSN for the `app` Postgres user (read from the CNPG-generated `<cluster>-app` Secret), copyable `psql` one-liner, "reveal password" button; explicit note that credentials render live from K8s and are not stored by the control panel. The `superuser` DSN is intentionally not surfaced in the UI for MVP.
+- `Connection` tab: copyable DSN for the cluster's dedicated connection role (see §5 "Per-cluster connection role"), copyable `psql` one-liner, "reveal password" button, database selector when multiple databases exist, and an explainer that the role can use databases but cannot create/drop/rename them. The CNPG-generated `app` and `superuser` DSNs are never surfaced.
 - `Databases` tab: table + "New database" dialog
 
 ### Create flows (shadcn-vue `Dialog`)
 
 - Create Org: name, slug (auto-generated from name, editable)
 - Create Project: name, slug
-- Create Cluster: name, PG version (15 / 16 / 17), instances (1 / 2 / 3), storage size (10 / 20 / 50 / 100 GiB)
+- Create Cluster: name, PG version (15 / 16 / 17), instances (1 / 2 / 3), data storage (10 / 20 / 50 / 100 GiB), WAL storage (shared / 5 / 10 / 20 / 50 GiB — "shared" omits the `spec.walStorage` field so WAL lives on the data volume)
 - Create Database: name, owner role (default `app`)
 
 ### Delete flows
@@ -279,9 +316,9 @@ Each phase is independently demoable.
 1. **Foundation** — Drizzle schema + migrations, OIDC login/callback/logout, `/auth/me`, minimal dashboard shell
 2. **Orgs & memberships** — create org, list orgs, switch org, invite via token
 3. **Projects** — create, list, delete (app DB only; no K8s writes yet)
-4. **Clusters** — create, list, detail, delete; CNPG `Cluster` CR lifecycle in the shared namespace with tenant labels; status polling
-5. **Databases** — create, list, delete; CNPG `Database` CR lifecycle; label-scoped queries
-6. **Connection details** — read the CNPG-generated `<cluster-cr>-app` Secret, render DSN and psql command
+4. **Clusters** — create, list, detail, delete; CNPG `Cluster` CR lifecycle in the shared namespace with tenant labels; status polling; bootstrap per-cluster connection role (§5) on first reconciliation
+5. **Databases** — create, list, delete; CNPG `Database` CR lifecycle; label-scoped queries; on create, grant the cluster role access to the new database
+6. **Connection details** — render DSN and psql command for the cluster's connection role; database selector
 
 Stretch (post-MVP, natural next): monitoring embeds, pooler toggle, backup schedules, Authentik group → membership sync.
 
@@ -291,7 +328,8 @@ Stretch (post-MVP, natural next): monitoring embeds, pooler toggle, backup sched
 - **Shared-namespace isolation is app-enforced.** All tenants' CNPG CRs and secrets live side by side in one namespace. A missing `labelSelector` on a list call, or a missing label-check on a single-resource fetch, would leak tenants. Mitigations: a single K8s client wrapper that refuses unlabelled queries, plus integration tests that assert cross-tenant isolation.
 - **Migration path to per-namespace layout.** If the POC graduates we expect to move to namespace-per-org (Option C) or namespace-per-project (Option A). Keeping the K8s layout behind a single `ResourceLayout` abstraction inside the server code (even as a concrete Option-B implementation for now) makes that migration a focused refactor rather than a rewrite.
 - **Status freshness.** Polling the K8s API on every `GET /clusters/:id` works but is costly. Acceptable for MVP; a watch-cache is a post-MVP optimization.
-- **Secret handling.** CNPG secrets are read on demand and never persisted. The `/connection` endpoint requires the requester to be a member of the org. Audit logging of secret reads is post-MVP.
+- **Secret handling.** The CNPG-generated superuser Secret is read on demand for bootstrap and schema DDL only and is never surfaced in the UI. The per-cluster connection role's password is stored encrypted in the app DB (envelope encryption with a KMS is post-MVP). The `/connection` endpoint requires the requester to be a member of the org. Audit logging of credential reads is post-MVP.
+- **Database-set integrity via role attributes.** The control panel is the source of truth for which databases exist in each cluster. Enforcement leans on Postgres role attributes: the connection role has `NOCREATEDB`, is not the owner of user databases, and does not have the `CREATEROLE` bit. If a future change gives the role any of those, a user could bypass the control panel with psql and the app DB's `databases` table would silently drift. An integration test per cluster (assert `CREATE DATABASE` / `DROP DATABASE` / `ALTER DATABASE ... RENAME TO` fail for the connection role) protects this invariant.
 - **K8s API downtime.** If the K8s API is unavailable, resource creation endpoints must fail with a 503, not a 500.
 - **Deletion ordering.** Deleting a project requires deleting all clusters (and therefore databases) first. MVP policy: **refuse-while-non-empty** (simpler, safer than cascade).
 - **App-DB bootstrap.** If the control panel's own DB were CNPG-managed in the same cluster, a chicken-and-egg problem emerges. MVP assumption: the app DB is a separately provisioned Postgres (managed service or a CNPG cluster created once by hand, out-of-band).
