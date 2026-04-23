@@ -12,6 +12,8 @@ Design spec: [docs/superpowers/specs/2026-04-22-neon-control-panel-design.md](do
 - **Success feedback stays inline** (tooltip + icon swap via `useCopyFeedback`, or equivalent local signal). Toasts are reserved for errors and async failures — don't double-notify with both.
 - **Consistency across peer surfaces is mandatory.** Before building a header / toolbar / action row that parallels an existing one (project-detail ↔ projects-list, cluster-detail ↔ project-detail, etc.), diff against the reference and match its button sizes, spacing, copy pattern, and chrome structure. Variations need a concrete reason, not gut feel.
 - **Hero answers "what is this?", Settings answers "tell me more".** Identity (name, tags, resource ID) lives in the hero; lifecycle/reference metadata (created timestamp, region, immutable config) and editable settings live in the Settings tab. Computed counts that already appear elsewhere (tab badges, visible tables) don't belong in the hero either.
+- **Owner role is untouchable.** `useMembers.updateRole` and `useMembers.remove` refuse the `owner` role; the Members dropdown suppresses the action trigger entirely on owner rows. Ownership transfer is a separate out-of-scope flow. Keep this guard paired — UI suppression + composable refusal — so users never see an option the backend would reject.
+- **Invite "Accept" is a prototype simulation.** `useInvitations.accept` materializes a brand-new mock user from the invitation's email so the invitee visibly joins the Members table. The real backend will resolve tokens against a separately-authenticated session; new flows that depend on "invitee identity" should not rely on this shortcut.
 
 ## Architecture seam (prototype → real backend)
 
@@ -28,6 +30,7 @@ Peer detail-page templates: [project detail](app/pages/orgs/%5BorgSlug%5D/projec
 - Directives used inside `<template>` must live in *universal* plugin files. `.client.ts` breaks SSR with `Cannot read properties of undefined (reading 'getSSRProps')`.
 - CSS `mask-image` applies to all descendants of its element — put decorative masks on a `::before` layer with `isolation: isolate` + `z-index: -1` so content stays unmasked (pattern: `.bg-grid-fade` in [app/assets/css/tailwind.css](app/assets/css/tailwind.css)).
 - Radix/reka-ui controlled props (`open`, `value`, etc.) release to their default behavior only when passed `undefined`. For *sometimes-controlled* usage (e.g. force a tooltip open briefly), bind `flag || undefined` — a literal `false` locks the component in controlled-closed mode.
+- `ConfirmDeleteDialog` supports non-delete verbs via `action-verb` + `pending-label` props (both default to `Delete` / `Deleting…`). For revoke / remove / discard flows, pass the right verb rather than forking a parallel "ConfirmActionDialog" — the type-to-confirm semantics are identical, only the button copy changes.
 
 ## Design tokens
 
