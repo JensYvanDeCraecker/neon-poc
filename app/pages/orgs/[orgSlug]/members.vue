@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { UserPlus, Mail, Copy, Check } from 'lucide-vue-next'
+import { UserPlus, Mail, Copy, Check, X } from 'lucide-vue-next'
 import { toast } from 'vue-sonner'
 
 const route = useRoute()
@@ -11,7 +11,7 @@ const org = computed(() => findBySlug(orgSlug.value))
 const { me } = useMe()
 
 const { list: members } = useMembers(computed(() => org.value?.id))
-const { list: invitations } = useInvitations(computed(() => org.value?.id))
+const { list: invitations, accept: acceptInvitation, revoke: revokeInvitation } = useInvitations(computed(() => org.value?.id))
 
 const memberQuery = ref('')
 const filteredMembers = computed(() => {
@@ -33,6 +33,26 @@ const copiedToken = useCopyFeedback()
 function copyToken(tok: string) {
   navigator.clipboard.writeText(tok).catch(() => {})
   copiedToken.flash()
+}
+
+async function acceptInvite(id: string) {
+  try {
+    await acceptInvitation(id)
+    toast.success('Invitation accepted')
+  }
+  catch (err: any) {
+    toast.error('Could not accept invitation', { description: err?.message })
+  }
+}
+
+async function revokeInvite(id: string, email: string) {
+  try {
+    await revokeInvitation(id)
+    toast.success('Invitation revoked', { description: `${email} can no longer join with that token` })
+  }
+  catch (err: any) {
+    toast.error('Could not revoke invitation', { description: err?.message })
+  }
 }
 </script>
 
@@ -131,7 +151,7 @@ function copyToken(tok: string) {
       <div v-if="invitations.length">
         <h3 class="text-sm font-semibold text-foreground">Pending invitations</h3>
         <p class="mt-1 text-xs text-muted-foreground">
-          Copy the invitation token and share it with the invitee to accept.
+          Copy the token to share with the invitee, or Accept to simulate them joining (adds a new mock user to the Members table).
         </p>
         <div class="mt-3 overflow-x-auto rounded-xl border border-border bg-card/30">
           <table class="w-full min-w-[640px] text-sm">
@@ -149,20 +169,30 @@ function copyToken(tok: string) {
                   <span class="font-mono text-[0.7rem] uppercase tracking-wider text-muted-foreground">{{ inv.role }}</span>
                 </td>
                 <td class="px-4 py-3">
-                  <Hint
-                    :label="copiedToken.copied.value ? 'Copied' : 'Copy invitation token'"
-                    :open="copiedToken.copied.value || undefined"
-                  >
-                    <button
-                      class="inline-flex items-center gap-1.5 rounded-md border border-border bg-background px-2 py-1 font-mono text-[0.7rem] transition-colors hover:border-primary/50 hover:text-foreground"
-                      :class="copiedToken.copied.value ? 'text-primary' : 'text-muted-foreground'"
-                      @click="copyToken(inv.token)"
+                  <div class="flex flex-wrap items-center justify-end gap-2">
+                    <Hint
+                      :label="copiedToken.copied.value ? 'Copied' : 'Copy invitation token'"
+                      :open="copiedToken.copied.value || undefined"
                     >
-                      <Check v-if="copiedToken.copied.value" class="size-3" />
-                      <Copy v-else class="size-3" />
-                      {{ inv.token }}
-                    </button>
-                  </Hint>
+                      <button
+                        class="inline-flex items-center gap-1.5 rounded-md border border-border bg-background px-2 py-1 font-mono text-[0.7rem] transition-colors hover:border-primary/50 hover:text-foreground"
+                        :class="copiedToken.copied.value ? 'text-primary' : 'text-muted-foreground'"
+                        @click="copyToken(inv.token)"
+                      >
+                        <Check v-if="copiedToken.copied.value" class="size-3" />
+                        <Copy v-else class="size-3" />
+                        {{ inv.token }}
+                      </button>
+                    </Hint>
+                    <UiButton size="sm" variant="outline" @click="acceptInvite(inv.id)">
+                      <Check class="size-3" />
+                      Accept
+                    </UiButton>
+                    <UiButton size="sm" variant="ghost" class="text-destructive hover:bg-destructive/10 hover:text-destructive" @click="revokeInvite(inv.id, inv.email)">
+                      <X class="size-3" />
+                      Revoke
+                    </UiButton>
+                  </div>
                 </td>
               </tr>
             </tbody>
