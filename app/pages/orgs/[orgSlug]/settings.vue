@@ -23,15 +23,11 @@ async function doDelete() {
 
 <template>
   <div v-if="org" class="relative">
-    <section class="relative border-b border-border/80 bg-grid-fade">
-      <div class="mx-auto flex max-w-[1280px] flex-col gap-2 px-4 sm:px-6 lg:px-8 pb-8 pt-10">
-        <PageBreadcrumb :segments="[org.slug, 'Settings']" />
-        <h1 class="text-3xl font-semibold tracking-tight text-foreground">Settings</h1>
-        <p class="text-sm text-muted-foreground">
-          Organization-wide configuration. Editing is disabled in the prototype.
-        </p>
-      </div>
-    </section>
+    <PageHero
+      :segments="[org.slug, 'Settings']"
+      title="Settings"
+      description="Organization-wide configuration. Editing is disabled in the prototype."
+    />
 
     <section class="mx-auto max-w-[1280px] px-4 sm:px-6 lg:px-8 py-6">
       <div class="grid gap-4 lg:grid-cols-3">

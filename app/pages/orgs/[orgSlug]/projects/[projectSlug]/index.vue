@@ -96,21 +96,15 @@ async function copyClusterId(id: string) {
 
 <template>
   <div v-if="project && org" class="relative">
-    <!-- Hero -->
-    <section class="relative border-b border-border/80 bg-grid-fade">
-      <div class="mx-auto flex max-w-[1280px] flex-col gap-6 px-4 sm:px-6 lg:px-8 pb-8 pt-10">
-        <div class="flex flex-wrap items-start justify-between gap-4">
-          <div class="min-w-0">
-            <PageBreadcrumb :segments="['Project', org.slug, project.slug]" />
-            <div class="mt-1 flex items-baseline gap-3">
-              <h1 class="text-3xl font-semibold tracking-tight text-foreground">{{ project.name }}</h1>
-              <CopyIdPill :value="project.id" label="Copy project ID" />
-            </div>
-            <TagList v-if="project.tags.length" :tags="project.tags" size="md" class="mt-3" />
-          </div>
-        </div>
-      </div>
-    </section>
+    <PageHero
+      :segments="['Project', org.slug, project.slug]"
+      :title="project.name"
+    >
+      <template #title-aside>
+        <CopyIdPill :value="project.id" label="Copy project ID" />
+      </template>
+      <TagList v-if="project.tags.length" :tags="project.tags" size="md" />
+    </PageHero>
 
     <section class="mx-auto max-w-[1280px] px-4 sm:px-6 lg:px-8 py-6">
       <!-- Tabs -->

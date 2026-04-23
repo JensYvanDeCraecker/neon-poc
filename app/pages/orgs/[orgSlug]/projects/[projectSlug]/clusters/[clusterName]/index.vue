@@ -133,42 +133,36 @@ const mockEvents = computed(() => {
 
 <template>
   <div v-if="cluster && project && org" class="relative">
-    <!-- Hero -->
-    <section class="relative overflow-hidden border-b border-border/80 bg-grid-fade">
-      <div class="mx-auto flex max-w-[1280px] flex-col gap-6 px-4 sm:px-6 lg:px-8 pb-8 pt-10">
-        <div class="flex flex-wrap items-start justify-between gap-4">
-          <div class="min-w-0">
-            <PageBreadcrumb :segments="['Cluster', project.slug, cluster.name]" />
-            <div class="mt-1 flex items-baseline gap-3">
-              <h1 class="text-3xl font-semibold tracking-tight text-foreground">{{ cluster.name }}</h1>
-              <CopyIdPill :value="cluster.id" label="Copy cluster ID" />
-              <ClusterStatusBadge :status="cluster.status" />
-            </div>
-            <TagList v-if="cluster.tags.length" :tags="cluster.tags" size="md" class="mt-3" />
-            <div class="mt-3 flex flex-wrap items-center gap-6 text-sm">
-              <div class="flex items-center gap-1.5 text-muted-foreground">
-                <Zap class="size-3.5 text-primary" />
-                <span class="font-mono text-xs">PostgreSQL {{ cluster.pgVersion }}</span>
-              </div>
-              <div class="flex items-center gap-1.5 text-muted-foreground">
-                <GitBranch class="size-3.5" />
-                <span class="font-mono text-xs">{{ cluster.readyReplicas }} / {{ cluster.instances }} instances</span>
-              </div>
-              <div class="flex items-center gap-1.5 text-muted-foreground">
-                <HardDrive class="size-3.5" />
-                <span class="font-mono text-xs">
-                  {{ cluster.storageGib }} GiB data<template v-if="cluster.walStorageGib"> · {{ cluster.walStorageGib }} GiB WAL</template>
-                </span>
-              </div>
-              <div class="flex items-center gap-1.5 text-muted-foreground">
-                <Shield class="size-3.5" />
-                <span class="font-mono text-xs">{{ cluster.region }}</span>
-              </div>
-            </div>
-          </div>
+    <PageHero
+      :segments="['Cluster', project.slug, cluster.name]"
+      :title="cluster.name"
+    >
+      <template #title-aside>
+        <CopyIdPill :value="cluster.id" label="Copy cluster ID" />
+        <ClusterStatusBadge :status="cluster.status" />
+      </template>
+      <TagList v-if="cluster.tags.length" :tags="cluster.tags" size="md" />
+      <div class="flex flex-wrap items-center gap-6 text-sm">
+        <div class="flex items-center gap-1.5 text-muted-foreground">
+          <Zap class="size-3.5 text-primary" />
+          <span class="font-mono text-xs">PostgreSQL {{ cluster.pgVersion }}</span>
+        </div>
+        <div class="flex items-center gap-1.5 text-muted-foreground">
+          <GitBranch class="size-3.5" />
+          <span class="font-mono text-xs">{{ cluster.readyReplicas }} / {{ cluster.instances }} instances</span>
+        </div>
+        <div class="flex items-center gap-1.5 text-muted-foreground">
+          <HardDrive class="size-3.5" />
+          <span class="font-mono text-xs">
+            {{ cluster.storageGib }} GiB data<template v-if="cluster.walStorageGib"> · {{ cluster.walStorageGib }} GiB WAL</template>
+          </span>
+        </div>
+        <div class="flex items-center gap-1.5 text-muted-foreground">
+          <Shield class="size-3.5" />
+          <span class="font-mono text-xs">{{ cluster.region }}</span>
         </div>
       </div>
-    </section>
+    </PageHero>
 
     <section class="mx-auto max-w-[1280px] px-4 sm:px-6 lg:px-8 py-6">
       <UiTabs v-model="activeTab" class="w-full">

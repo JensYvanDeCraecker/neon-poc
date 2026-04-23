@@ -29,37 +29,28 @@ const createOpen = ref(false)
 
 <template>
   <div class="relative">
-    <!-- Hero band with subtle grid background -->
-    <section class="relative border-b border-border/80 bg-grid-fade">
-      <div class="mx-auto flex max-w-[1280px] flex-col gap-6 px-4 sm:px-6 lg:px-8 pb-8 pt-10">
-        <div class="flex flex-col gap-1">
-          <PageBreadcrumb :segments="[org?.slug ?? '—', 'Projects']" />
-          <h1 class="text-3xl font-semibold tracking-tight text-foreground">
-            Projects
-          </h1>
-          <p class="max-w-prose text-sm text-muted-foreground">
-            Group Postgres clusters by environment, team, or service. Click a project to manage its clusters and databases.
-          </p>
+    <PageHero
+      :segments="[org?.slug ?? '—', 'Projects']"
+      title="Projects"
+      description="Group Postgres clusters by environment, team, or service. Click a project to manage its clusters and databases."
+    >
+      <div class="flex flex-wrap items-center gap-6">
+        <div class="flex flex-col">
+          <span class="font-mono text-[0.65rem] uppercase tracking-[0.18em] text-muted-foreground">Projects</span>
+          <span class="font-mono text-xl font-semibold tabular-nums text-foreground">{{ projects.length }}</span>
         </div>
-
-        <div class="flex flex-wrap items-center gap-6">
-          <div class="flex flex-col">
-            <span class="font-mono text-[0.65rem] uppercase tracking-[0.18em] text-muted-foreground">Projects</span>
-            <span class="font-mono text-xl font-semibold tabular-nums text-foreground">{{ projects.length }}</span>
-          </div>
-          <div class="h-8 w-px bg-border" />
-          <div class="flex flex-col">
-            <span class="font-mono text-[0.65rem] uppercase tracking-[0.18em] text-muted-foreground">Clusters</span>
-            <span class="font-mono text-xl font-semibold tabular-nums text-foreground">{{ totalClusters }}</span>
-          </div>
-          <div class="h-8 w-px bg-border" />
-          <div class="flex flex-col">
-            <span class="font-mono text-[0.65rem] uppercase tracking-[0.18em] text-muted-foreground">Region</span>
-            <span class="font-mono text-xl font-semibold tabular-nums text-foreground">eu-west-1</span>
-          </div>
+        <div class="h-8 w-px bg-border" />
+        <div class="flex flex-col">
+          <span class="font-mono text-[0.65rem] uppercase tracking-[0.18em] text-muted-foreground">Clusters</span>
+          <span class="font-mono text-xl font-semibold tabular-nums text-foreground">{{ totalClusters }}</span>
+        </div>
+        <div class="h-8 w-px bg-border" />
+        <div class="flex flex-col">
+          <span class="font-mono text-[0.65rem] uppercase tracking-[0.18em] text-muted-foreground">Region</span>
+          <span class="font-mono text-xl font-semibold tabular-nums text-foreground">eu-west-1</span>
         </div>
       </div>
-    </section>
+    </PageHero>
 
     <section class="mx-auto max-w-[1280px] px-4 sm:px-6 lg:px-8 py-6">
       <div class="flex flex-wrap items-center gap-3">

@@ -39,15 +39,11 @@ function copyToken(tok: string) {
 
 <template>
   <div v-if="org" class="relative">
-    <section class="relative border-b border-border/80 bg-grid-fade">
-      <div class="mx-auto flex max-w-[1280px] flex-col gap-2 px-4 sm:px-6 lg:px-8 pb-8 pt-10">
-        <PageBreadcrumb :segments="[org.slug, 'Members']" />
-        <h1 class="text-3xl font-semibold tracking-tight text-foreground">Members</h1>
-        <p class="text-sm text-muted-foreground">
-          People who can access this organization. Roles control what each member can do.
-        </p>
-      </div>
-    </section>
+    <PageHero
+      :segments="[org.slug, 'Members']"
+      title="Members"
+      description="People who can access this organization. Roles control what each member can do."
+    />
 
     <section class="mx-auto max-w-[1280px] px-4 sm:px-6 lg:px-8 py-6 space-y-6">
       <div>
