@@ -205,7 +205,7 @@ async function submit() {
           </UiDialogClose>
           <UiButton type="submit" :disabled="pending || !name">
             <Loader2 v-if="pending" class="size-3.5 animate-spin" />
-            {{ pending ? 'Submitting…' : 'Provision cluster' }}
+            {{ pending ? 'Creating…' : 'Create cluster' }}
           </UiButton>
         </UiDialogFooter>
       </form>

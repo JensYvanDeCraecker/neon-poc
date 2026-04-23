@@ -68,7 +68,7 @@ async function submit() {
         <div class="mb-2 flex size-9 items-center justify-center rounded-lg bg-primary/15 text-primary">
           <FolderPlus class="size-4" />
         </div>
-        <UiDialogTitle>New project</UiDialogTitle>
+        <UiDialogTitle>Create project</UiDialogTitle>
         <UiDialogDescription>
           Projects group Postgres clusters within an organization.
         </UiDialogDescription>

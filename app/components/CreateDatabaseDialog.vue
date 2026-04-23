@@ -49,7 +49,7 @@ async function submit() {
         <div class="mb-2 flex size-9 items-center justify-center rounded-lg bg-primary/15 text-primary">
           <Database class="size-4" />
         </div>
-        <UiDialogTitle>New database</UiDialogTitle>
+        <UiDialogTitle>Create database</UiDialogTitle>
         <UiDialogDescription>
           Creates a new Postgres database inside this cluster. The cluster's connection role is automatically granted access.
         </UiDialogDescription>
