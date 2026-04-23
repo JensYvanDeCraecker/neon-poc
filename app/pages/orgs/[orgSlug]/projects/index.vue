@@ -31,11 +31,9 @@ const createOpen = ref(false)
   <div class="relative">
     <!-- Hero band with subtle grid background -->
     <section class="relative border-b border-border/80 bg-grid-fade">
-      <div class="mx-auto flex max-w-[1280px] flex-col gap-6 px-4 sm:px-6 lg:px-8 pb-10 pt-12">
+      <div class="mx-auto flex max-w-[1280px] flex-col gap-6 px-4 sm:px-6 lg:px-8 pb-8 pt-10">
         <div class="flex flex-col gap-1">
-          <span class="font-mono text-[0.7rem] uppercase tracking-[0.2em] text-primary">
-            {{ org?.name ?? '—' }} · Projects
-          </span>
+          <PageBreadcrumb :segments="[org?.slug ?? '—', 'Projects']" />
           <h1 class="text-3xl font-semibold tracking-tight text-foreground">
             Projects
           </h1>

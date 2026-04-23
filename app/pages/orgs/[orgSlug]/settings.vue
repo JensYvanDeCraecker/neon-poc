@@ -25,7 +25,7 @@ async function doDelete() {
   <div v-if="org" class="relative">
     <section class="relative border-b border-border/80 bg-grid-fade">
       <div class="mx-auto flex max-w-[1280px] flex-col gap-2 px-4 sm:px-6 lg:px-8 pb-8 pt-10">
-        <span class="font-mono text-[0.7rem] uppercase tracking-[0.2em] text-primary">{{ org.name }} · Settings</span>
+        <PageBreadcrumb :segments="[org.slug, 'Settings']" />
         <h1 class="text-3xl font-semibold tracking-tight text-foreground">Settings</h1>
         <p class="text-sm text-muted-foreground">
           Organization-wide configuration. Editing is disabled in the prototype.

@@ -138,13 +138,7 @@ const mockEvents = computed(() => {
       <div class="mx-auto flex max-w-[1280px] flex-col gap-6 px-4 sm:px-6 lg:px-8 pb-8 pt-10">
         <div class="flex flex-wrap items-start justify-between gap-4">
           <div class="min-w-0">
-            <div class="flex items-center gap-2 font-mono text-[0.7rem] uppercase tracking-[0.2em] text-muted-foreground">
-              <span>Cluster</span>
-              <span class="text-border">/</span>
-              <span class="text-foreground/80">{{ project.slug }}</span>
-              <span class="text-border">/</span>
-              <span class="text-primary">{{ cluster.name }}</span>
-            </div>
+            <PageBreadcrumb :segments="['Cluster', project.slug, cluster.name]" />
             <div class="mt-1 flex items-baseline gap-3">
               <h1 class="text-3xl font-semibold tracking-tight text-foreground">{{ cluster.name }}</h1>
               <CopyIdPill :value="cluster.id" label="Copy cluster ID" />

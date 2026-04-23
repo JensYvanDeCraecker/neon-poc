@@ -52,7 +52,7 @@ function copyToken(tok: string) {
       <div class="mx-auto flex max-w-[1280px] flex-col gap-4 px-4 sm:px-6 lg:px-8 pb-8 pt-10">
         <div class="flex flex-wrap items-end justify-between gap-4">
           <div>
-            <span class="font-mono text-[0.7rem] uppercase tracking-[0.2em] text-primary">{{ org.name }} · Members</span>
+            <PageBreadcrumb :segments="[org.slug, 'Members']" />
             <h1 class="mt-1 text-3xl font-semibold tracking-tight text-foreground">Members</h1>
             <p class="mt-2 text-sm text-muted-foreground">
               People who can access this organization. Roles control what each member can do.
