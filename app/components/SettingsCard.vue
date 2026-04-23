@@ -40,14 +40,14 @@ withDefaults(defineProps<{
         : 'border border-border bg-card/40',
     ]"
   >
-    <h3
+    <h2
       :class="[
         'text-sm font-semibold',
         tone === 'danger' ? 'text-destructive' : 'text-foreground',
       ]"
     >
       {{ title }}
-    </h3>
+    </h2>
     <p v-if="description" class="mt-1 text-xs text-muted-foreground">
       {{ description }}
     </p>
