@@ -20,7 +20,7 @@ const filteredMembers = computed(() => {
   return members.value.filter((m) =>
     m.displayName.toLowerCase().includes(q) ||
     m.email.toLowerCase().includes(q) ||
-    m.role.includes(q),
+    m.role.toLowerCase().includes(q),
   )
 })
 

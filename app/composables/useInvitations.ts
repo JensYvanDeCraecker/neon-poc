@@ -1,4 +1,6 @@
-// Pending invitations for an organization. Reads from the mock store.
+// Pending invitations for an organization. Reads from the mock store; when
+// the real API lands this file becomes a `$fetch('/api/v1/orgs/:orgId/invitations')`
+// wrapper.
 
 export function useInvitations(
   orgIdRef?: Ref<string | undefined> | ComputedRef<string | undefined>,
