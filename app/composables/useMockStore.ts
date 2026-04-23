@@ -27,6 +27,15 @@ export type Membership = {
   role: Role
 }
 
+export type Invitation = {
+  id: string
+  orgId: string
+  email: string
+  role: Role
+  token: string
+  createdAt: string
+}
+
 export type Project = {
   id: string
   orgId: string
@@ -78,6 +87,7 @@ export type MockDB = {
   projects: Project[]
   clusters: Cluster[]
   databases: Database[]
+  invitations: Invitation[]
 }
 
 const nowMinus = (days: number, hours = 0) =>
@@ -87,8 +97,14 @@ const uuid = () => crypto.randomUUID()
 
 function seed(): MockDB {
   const meId = uuid()
+  const sofieId = uuid()
+  const pieterId = uuid()
+  const ameliaId = uuid()
   const users: User[] = [
     { id: meId, email: 'jens.decraecker@arinti.ai', displayName: 'Jens De Craecker', avatarColor: '#A3E635' },
+    { id: sofieId, email: 'sofie.klok@arinti.ai', displayName: 'Sofie Klok', avatarColor: '#FDE68A' },
+    { id: pieterId, email: 'pieter.vandamme@arinti.ai', displayName: 'Pieter Vandamme', avatarColor: '#BAE6FD' },
+    { id: ameliaId, email: 'amelia.rossi@arinti.ai', displayName: 'Amelia Rossi', avatarColor: '#FBCFE8' },
   ]
 
   const arintiId = uuid()
@@ -101,6 +117,9 @@ function seed(): MockDB {
   const memberships: Membership[] = [
     { userId: meId, orgId: arintiId, role: 'owner' },
     { userId: meId, orgId: personalId, role: 'owner' },
+    { userId: sofieId, orgId: arintiId, role: 'admin' },
+    { userId: pieterId, orgId: arintiId, role: 'member' },
+    { userId: ameliaId, orgId: arintiId, role: 'member' },
   ]
 
   const prodId = uuid()
@@ -162,7 +181,18 @@ function seed(): MockDB {
     { id: uuid(), clusterId: cSandbox, name: 'scratch', ownerRole: 'app', sizeMiB: 24, createdAt: nowMinus(40) },
   ]
 
-  return { currentUserId: meId, users, orgs, memberships, projects, clusters, databases }
+  const invitations: Invitation[] = [
+    {
+      id: uuid(),
+      orgId: arintiId,
+      email: 'yann.meyer@arinti.ai',
+      role: 'member',
+      token: '9f2a-c4b1-77e8-0a31',
+      createdAt: nowMinus(2),
+    },
+  ]
+
+  return { currentUserId: meId, users, orgs, memberships, projects, clusters, databases, invitations }
 }
 
 // Simulates a bit of network latency so loading states actually get rendered.

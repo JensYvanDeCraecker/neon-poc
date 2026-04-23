@@ -5,40 +5,20 @@ import { toast } from 'vue-sonner'
 const route = useRoute()
 const orgSlug = computed(() => route.params.orgSlug as string)
 
-const { findBySlug, roleFor } = useOrgs()
+const { findBySlug } = useOrgs()
 const org = computed(() => findBySlug(orgSlug.value))
 
 const { me } = useMe()
 
-// Static mock members for visual variety.
-const mockMembers = computed(() =>
-  org.value
-    ? [
-        {
-          id: me.value.id,
-          email: me.value.email,
-          displayName: me.value.displayName,
-          role: roleFor(org.value.id) ?? 'member',
-          self: true,
-        },
-        { id: 'm2', email: 'sofie.klok@arinti.ai', displayName: 'Sofie Klok', role: 'admin', self: false },
-        { id: 'm3', email: 'pieter.vandamme@arinti.ai', displayName: 'Pieter Vandamme', role: 'member', self: false },
-        { id: 'm4', email: 'amelia.rossi@arinti.ai', displayName: 'Amelia Rossi', role: 'member', self: false },
-      ]
-    : [],
-)
-
-const mockInvitations = computed(() => org.value
-  ? [
-      { email: 'yann.meyer@arinti.ai', role: 'member', token: '9f2a-c4b1-77e8-0a31' },
-    ]
-  : [])
+const { list: members } = useMembers(computed(() => org.value?.id))
+const { list: invitations } = useInvitations(computed(() => org.value?.id))
 
 function invite() {
   toast('Invitations are mocked', {
     description: 'In the real app this would issue a token and email it to the invitee.',
   })
 }
+
 const copiedToken = useCopyFeedback()
 function copyToken(tok: string) {
   navigator.clipboard.writeText(tok).catch(() => {})
@@ -78,7 +58,7 @@ function copyToken(tok: string) {
           </thead>
           <tbody>
             <tr
-              v-for="m in mockMembers"
+              v-for="m in members"
               :key="m.id"
               class="border-b border-border/60 last:border-b-0 transition-colors hover:bg-card/60"
             >
@@ -93,7 +73,7 @@ function copyToken(tok: string) {
                     <div class="flex items-center gap-2">
                       <span class="text-sm text-foreground">{{ m.displayName }}</span>
                       <span
-                        v-if="m.self"
+                        v-if="m.id === me.id"
                         class="rounded-sm border border-border bg-muted/50 px-1 font-mono text-[0.6rem] uppercase tracking-wider text-muted-foreground"
                       >
                         you
@@ -108,7 +88,7 @@ function copyToken(tok: string) {
               </td>
               <td class="px-4 py-2.5 text-right">
                 <button
-                  v-if="!m.self"
+                  v-if="m.id !== me.id"
                   class="rounded-md px-2 py-1 font-mono text-[0.7rem] text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
                   @click="toast('Actions not wired in prototype')"
                 >
@@ -120,7 +100,7 @@ function copyToken(tok: string) {
         </table>
       </div>
 
-      <div v-if="mockInvitations.length">
+      <div v-if="invitations.length">
         <h3 class="text-sm font-semibold text-foreground">Pending invitations</h3>
         <p class="mt-1 text-xs text-muted-foreground">
           Copy the invitation token and share it with the invitee to accept.
@@ -128,7 +108,7 @@ function copyToken(tok: string) {
         <div class="mt-3 overflow-x-auto rounded-xl border border-border bg-card/30">
           <table class="w-full min-w-[640px] text-sm">
             <tbody>
-              <tr v-for="inv in mockInvitations" :key="inv.token" class="border-b border-border/60 last:border-b-0">
+              <tr v-for="inv in invitations" :key="inv.token" class="border-b border-border/60 last:border-b-0">
                 <td class="px-4 py-3">
                   <div class="flex items-center gap-2">
                     <span class="grid size-7 place-items-center rounded-md bg-muted text-muted-foreground">
