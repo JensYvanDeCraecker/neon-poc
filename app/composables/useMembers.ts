@@ -48,9 +48,10 @@ export function useMembers(
       throw new Error("The organization owner's role can't be changed")
     }
 
-    membership.role = role
     const user = db.value.users.find((u) => u.id === userId)
     if (!user) throw new Error('User not found')
+
+    membership.role = role
     return { id: user.id, email: user.email, displayName: user.displayName, role }
   }
 

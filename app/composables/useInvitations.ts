@@ -65,6 +65,9 @@ export function useInvitations(
 
   const revoke = async (invitationId: string): Promise<void> => {
     await fakeLatency()
+    if (!db.value.invitations.some((i) => i.id === invitationId)) {
+      throw new Error('Invitation not found')
+    }
     db.value.invitations = db.value.invitations.filter((i) => i.id !== invitationId)
   }
 
