@@ -3,14 +3,21 @@ import { Loader2, TriangleAlert } from 'lucide-vue-next'
 
 const open = defineModel<boolean>('open', { required: true })
 
-const props = defineProps<{
+const props = withDefaults(defineProps<{
   title: string
   description?: string
   confirmationText: string
   onConfirm: () => Promise<void> | void
-  /** What noun to show next to the type-to-confirm input. */
+  /** What noun to show next to the verb on the confirm button. */
   resourceLabel?: string
-}>()
+  /** Verb for the confirm button. Defaults to 'Delete' for resource deletions. */
+  actionVerb?: string
+  /** Gerund shown while the action is pending. Defaults to 'Deleting…'. */
+  pendingLabel?: string
+}>(), {
+  actionVerb: 'Delete',
+  pendingLabel: 'Deleting…',
+})
 
 const typed = ref('')
 const pending = ref(false)
@@ -82,7 +89,7 @@ async function confirm() {
           @click="confirm"
         >
           <Loader2 v-if="pending" class="size-3.5 animate-spin" />
-          {{ pending ? 'Deleting…' : `Delete ${resourceLabel ?? ''}`.trim() }}
+          {{ pending ? pendingLabel : `${actionVerb} ${resourceLabel ?? ''}`.trim() }}
         </UiButton>
       </UiDialogFooter>
     </UiDialogContent>

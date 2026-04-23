@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { UserPlus, Mail, Copy, Check, X } from 'lucide-vue-next'
+import { UserPlus, Mail, Copy, Check, X, MoreHorizontal, ShieldCheck, UserMinus } from 'lucide-vue-next'
 import { toast } from 'vue-sonner'
 
 const route = useRoute()
@@ -10,14 +10,14 @@ const org = computed(() => findBySlug(orgSlug.value))
 
 const { me } = useMe()
 
-const { list: members } = useMembers(computed(() => org.value?.id))
+const { list: members, remove: removeMember } = useMembers(computed(() => org.value?.id))
 const { list: invitations, accept: acceptInvitation, revoke: revokeInvitation } = useInvitations(computed(() => org.value?.id))
 
 const memberQuery = ref('')
 const filteredMembers = computed(() => {
   const q = memberQuery.value.trim().toLowerCase()
   if (!q) return members.value
-  return members.value.filter((m) =>
+  return members.value.filter((m: Member) =>
     m.displayName.toLowerCase().includes(q) ||
     m.email.toLowerCase().includes(q) ||
     m.role.toLowerCase().includes(q),
@@ -59,6 +59,32 @@ async function revokeInvite(id: string, email: string) {
     toast.error('Could not revoke invitation', { description: err?.message })
   }
 }
+
+const changeRoleOpen = ref(false)
+const changeRoleTarget = ref<Member | null>(null)
+
+function openChangeRole(member: Member) {
+  changeRoleTarget.value = member
+  changeRoleOpen.value = true
+}
+
+const removeMemberOpen = ref(false)
+const removeMemberTarget = ref<Member | null>(null)
+
+function openRemove(member: Member) {
+  removeMemberTarget.value = member
+  removeMemberOpen.value = true
+}
+
+async function confirmRemove() {
+  const member = removeMemberTarget.value
+  if (!member) throw new Error('No member selected')
+  await removeMember(member.id)
+  toast.success('Member removed', { description: `${member.displayName} no longer has access.` })
+}
+// If removeMember rejects (e.g. owner guard), the exception propagates up to
+// ConfirmDeleteDialog, which surfaces it inline and keeps the dialog open. No
+// parallel toast — CLAUDE.md forbids double-notifying on errors.
 </script>
 
 <template>
@@ -98,7 +124,7 @@ async function revokeInvite(id: string, email: string) {
                     <span
                       class="grid size-8 place-items-center rounded-full bg-primary/15 font-mono text-xs font-semibold uppercase text-primary"
                     >
-                      {{ m.displayName.split(' ').map((p) => p[0]).slice(0, 2).join('') }}
+                      {{ m.displayName.split(' ').map((p: string) => p[0]).slice(0, 2).join('') }}
                     </span>
                     <div>
                       <div class="flex items-center gap-2">
@@ -118,13 +144,29 @@ async function revokeInvite(id: string, email: string) {
                   <span class="font-mono text-[0.7rem] uppercase tracking-wider text-muted-foreground">{{ m.role }}</span>
                 </td>
                 <td class="px-4 py-2.5 text-right">
-                  <button
-                    v-if="m.id !== me.id"
-                    class="rounded-md px-2 py-1 font-mono text-[0.7rem] text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
-                    @click="toast('Actions not wired in prototype')"
-                  >
-                    manage
-                  </button>
+                  <UiDropdownMenu v-if="m.id !== me.id && m.role !== 'owner'">
+                    <UiDropdownMenuTrigger as-child>
+                      <button
+                        type="button"
+                        class="inline-grid size-7 place-items-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                        :aria-label="`Actions for ${m.displayName}`"
+                      >
+                        <MoreHorizontal class="size-3.5" />
+                      </button>
+                    </UiDropdownMenuTrigger>
+                    <UiDropdownMenuContent align="end" class="w-[200px]">
+                      <UiDropdownMenuItem @select="openChangeRole(m)">
+                        <ShieldCheck class="size-3.5" /> Change role…
+                      </UiDropdownMenuItem>
+                      <UiDropdownMenuSeparator />
+                      <UiDropdownMenuItem
+                        class="text-destructive focus:text-destructive"
+                        @select="openRemove(m)"
+                      >
+                        <UserMinus class="size-3.5" /> Remove from org…
+                      </UiDropdownMenuItem>
+                    </UiDropdownMenuContent>
+                  </UiDropdownMenu>
                 </td>
               </tr>
             </tbody>
@@ -210,6 +252,25 @@ async function revokeInvite(id: string, email: string) {
       v-if="org"
       v-model:open="inviteOpen"
       :org-id="org.id"
+    />
+
+    <ChangeRoleDialog
+      v-if="org && changeRoleTarget"
+      v-model:open="changeRoleOpen"
+      :org-id="org.id"
+      :member="changeRoleTarget"
+    />
+
+    <ConfirmDeleteDialog
+      v-if="org && removeMemberTarget"
+      v-model:open="removeMemberOpen"
+      :title="`Remove ${removeMemberTarget.displayName}?`"
+      :description="`They'll lose access to ${org.name} immediately. Their databases and clusters stay untouched.`"
+      :confirmation-text="removeMemberTarget.displayName"
+      resource-label="member"
+      action-verb="Remove"
+      pending-label="Removing…"
+      :on-confirm="confirmRemove"
     />
   </div>
 </template>
