@@ -61,7 +61,7 @@ const createOpen = ref(false)
       </div>
     </section>
 
-    <section class="mx-auto max-w-[1280px] px-4 sm:px-6 lg:px-8 py-8">
+    <section class="mx-auto max-w-[1280px] px-4 sm:px-6 lg:px-8 py-6">
       <div class="flex flex-wrap items-center gap-3">
         <div class="relative min-w-0 max-w-sm flex-1">
           <Search class="pointer-events-none absolute left-3 top-1/2 size-3.5 -translate-y-1/2 text-muted-foreground" />

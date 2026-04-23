@@ -40,14 +40,12 @@ function copyToken(tok: string) {
 <template>
   <div v-if="org" class="relative">
     <section class="relative border-b border-border/80 bg-grid-fade">
-      <div class="mx-auto flex max-w-[1280px] flex-col gap-4 px-4 sm:px-6 lg:px-8 pb-8 pt-10">
-        <div>
-          <PageBreadcrumb :segments="[org.slug, 'Members']" />
-          <h1 class="mt-1 text-3xl font-semibold tracking-tight text-foreground">Members</h1>
-          <p class="mt-2 text-sm text-muted-foreground">
-            People who can access this organization. Roles control what each member can do.
-          </p>
-        </div>
+      <div class="mx-auto flex max-w-[1280px] flex-col gap-2 px-4 sm:px-6 lg:px-8 pb-8 pt-10">
+        <PageBreadcrumb :segments="[org.slug, 'Members']" />
+        <h1 class="text-3xl font-semibold tracking-tight text-foreground">Members</h1>
+        <p class="text-sm text-muted-foreground">
+          People who can access this organization. Roles control what each member can do.
+        </p>
       </div>
     </section>
 
