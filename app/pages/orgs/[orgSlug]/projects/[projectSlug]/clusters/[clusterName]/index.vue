@@ -547,10 +547,12 @@ const mockEvents = computed(() => {
         <!-- SETTINGS -->
         <UiTabsContent value="settings" class="mt-6">
           <div class="grid gap-4 lg:grid-cols-3">
-            <div class="rounded-xl border border-border bg-card/40 p-5 lg:col-span-2">
-              <h3 class="text-sm font-semibold text-foreground">Cluster</h3>
-              <p class="mt-1 text-xs text-muted-foreground">Immutable in the prototype. Resizing compute and storage is post-MVP.</p>
-              <div class="mt-4 space-y-3">
+            <SettingsCard
+              title="Cluster"
+              description="Immutable in the prototype. Resizing compute and storage is post-MVP."
+              class="lg:col-span-2"
+            >
+              <div class="space-y-3">
                 <KVRow label="Name" :value="cluster.name" mono />
                 <KVRow label="Postgres version" :value="`Postgres ${cluster.pgVersion}`" />
                 <KVRow label="Instances" :value="String(cluster.instances)" />
@@ -570,38 +572,35 @@ const mockEvents = computed(() => {
                   <TagInput v-model="clusterTagsModel" placeholder="production, hot, tier:gold, …" />
                 </div>
               </div>
-            </div>
+            </SettingsCard>
             <div class="space-y-4">
-              <div class="rounded-xl border border-border bg-card/40 p-5">
-                <h3 class="text-sm font-semibold text-foreground">Move</h3>
-                <p class="mt-1 text-xs text-muted-foreground">
-                  Move this cluster to a different project within the same organization. Databases and connection role travel with it.
-                </p>
+              <SettingsCard
+                title="Move"
+                description="Move this cluster to a different project within the same organization. Databases and connection role travel with it."
+              >
                 <UiButton
                   variant="outline"
-                  class="mt-4"
                   size="sm"
                   @click="moveClusterOpen = true"
                 >
                   <FolderInput class="size-3.5" />
                   Move to project…
                 </UiButton>
-              </div>
-              <div class="rounded-xl border border-destructive/30 bg-destructive/5 p-5">
-                <h3 class="text-sm font-semibold text-destructive">Danger zone</h3>
-                <p class="mt-1 text-xs text-muted-foreground">
-                  Deleting the cluster destroys all attached databases and the underlying storage. This cannot be undone.
-                </p>
+              </SettingsCard>
+              <SettingsCard
+                tone="danger"
+                title="Danger zone"
+                description="Deleting the cluster destroys all attached databases and the underlying storage. This cannot be undone."
+              >
                 <UiButton
                   variant="destructive"
-                  class="mt-4"
                   size="sm"
                   @click="deleteClusterOpen = true"
                 >
                   <Trash2 class="size-3.5" />
                   Delete cluster
                 </UiButton>
-              </div>
+              </SettingsCard>
             </div>
           </div>
         </UiTabsContent>

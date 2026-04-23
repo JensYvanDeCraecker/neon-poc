@@ -264,10 +264,12 @@ async function copyClusterId(id: string) {
 
         <UiTabsContent value="settings" class="mt-6">
           <div class="grid gap-4 lg:grid-cols-3">
-            <div class="rounded-xl border border-border bg-card/40 p-5 lg:col-span-2">
-              <h3 class="text-sm font-semibold text-foreground">General</h3>
-              <p class="mt-1 text-xs text-muted-foreground">Project metadata. Renames and slug changes are post-MVP.</p>
-              <div class="mt-4 space-y-3">
+            <SettingsCard
+              title="General"
+              description="Project metadata. Renames and slug changes are post-MVP."
+              class="lg:col-span-2"
+            >
+              <div class="space-y-3">
                 <KVRow label="Name" :value="project.name" />
                 <KVRow label="Slug" :value="project.slug" mono />
                 <KVRow label="Project ID" :value="project.id" mono small />
@@ -279,22 +281,21 @@ async function copyClusterId(id: string) {
                   <TagInput v-model="projectTagsModel" placeholder="production, team:platform, …" />
                 </div>
               </div>
-            </div>
-            <div class="rounded-xl border border-destructive/30 bg-destructive/5 p-5">
-              <h3 class="text-sm font-semibold text-destructive">Danger zone</h3>
-              <p class="mt-1 text-xs text-muted-foreground">
-                Deleting a project requires removing all its clusters first.
-              </p>
+            </SettingsCard>
+            <SettingsCard
+              tone="danger"
+              title="Danger zone"
+              description="Deleting a project requires removing all its clusters first."
+            >
               <UiButton
                 variant="destructive"
-                class="mt-4"
                 size="sm"
                 @click="deleteProjectOpen = true"
               >
                 <Trash2 class="size-3.5" />
                 Delete project
               </UiButton>
-            </div>
+            </SettingsCard>
           </div>
         </UiTabsContent>
       </UiTabs>

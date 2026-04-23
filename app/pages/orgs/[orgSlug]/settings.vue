@@ -31,32 +31,30 @@ async function doDelete() {
 
     <section class="mx-auto max-w-[1280px] px-4 sm:px-6 lg:px-8 py-6">
       <div class="grid gap-4 lg:grid-cols-3">
-        <div class="rounded-xl border border-border bg-card/40 p-5 lg:col-span-2">
-          <h3 class="text-sm font-semibold text-foreground">General</h3>
-          <div class="mt-4 space-y-3">
+        <SettingsCard title="General" class="lg:col-span-2">
+          <div class="space-y-3">
             <KVRow label="Name" :value="org.name" />
             <KVRow label="Slug" :value="org.slug" mono />
             <KVRow label="Org ID" :value="org.id" mono small />
             <KVRow label="Created" :value="relativeTime(org.createdAt)" />
             <KVRow label="Projects" :value="String(projects.length)" />
           </div>
-        </div>
+        </SettingsCard>
 
-        <div class="rounded-xl border border-destructive/30 bg-destructive/5 p-5">
-          <h3 class="text-sm font-semibold text-destructive">Danger zone</h3>
-          <p class="mt-1 text-xs text-muted-foreground">
-            Deleting an organization with active projects is refused. Remove all projects first.
-          </p>
+        <SettingsCard
+          tone="danger"
+          title="Danger zone"
+          description="Deleting an organization with active projects is refused. Remove all projects first."
+        >
           <UiButton
             variant="destructive"
-            class="mt-4"
             size="sm"
             @click="deleteOpen = true"
           >
             <Trash2 class="size-3.5" />
             Delete organization
           </UiButton>
-        </div>
+        </SettingsCard>
       </div>
     </section>
 
