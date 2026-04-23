@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { UserPlus, Mail, Copy, Check, Search } from 'lucide-vue-next'
+import { UserPlus, Mail, Copy, Check } from 'lucide-vue-next'
 import { toast } from 'vue-sonner'
 
 const route = useRoute()
@@ -47,23 +47,12 @@ function copyToken(tok: string) {
 
     <section class="mx-auto max-w-[1280px] px-4 sm:px-6 lg:px-8 py-6 space-y-6">
       <div>
-        <div class="flex flex-wrap items-center gap-3">
-          <div class="relative min-w-0 max-w-sm flex-1">
-            <Search class="pointer-events-none absolute left-3 top-1/2 size-3.5 -translate-y-1/2 text-muted-foreground" />
-            <input
-              v-model="memberQuery"
-              type="text"
-              placeholder="Find a member by name, email, role…"
-              class="h-9 w-full rounded-lg border border-border bg-card/60 pl-9 pr-3 text-sm outline-none placeholder:text-muted-foreground/70 focus:border-ring focus:ring-2 focus:ring-ring/50"
-            >
-          </div>
-          <div class="ml-auto">
-            <UiButton @click="invite">
-              <UserPlus class="size-3.5" />
-              Invite member
-            </UiButton>
-          </div>
-        </div>
+        <ListHeader v-model="memberQuery" placeholder="Find a member by name, email, role…">
+          <UiButton @click="invite">
+            <UserPlus class="size-3.5" />
+            Invite member
+          </UiButton>
+        </ListHeader>
 
         <div v-if="filteredMembers.length" class="mt-4 overflow-x-auto rounded-xl border border-border bg-card/30">
           <table class="w-full min-w-[640px] text-sm">

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Plus, Search, FolderGit2 } from 'lucide-vue-next'
+import { Plus, FolderGit2 } from 'lucide-vue-next'
 
 const route = useRoute()
 const orgSlug = computed(() => route.params.orgSlug as string)
@@ -53,23 +53,12 @@ const createOpen = ref(false)
     </PageHero>
 
     <section class="mx-auto max-w-[1280px] px-4 sm:px-6 lg:px-8 py-6">
-      <div class="flex flex-wrap items-center gap-3">
-        <div class="relative min-w-0 max-w-sm flex-1">
-          <Search class="pointer-events-none absolute left-3 top-1/2 size-3.5 -translate-y-1/2 text-muted-foreground" />
-          <input
-            v-model="query"
-            type="text"
-            placeholder="Find a project…"
-            class="h-9 w-full rounded-lg border border-border bg-card/60 pl-9 pr-3 text-sm outline-none placeholder:text-muted-foreground/70 focus:border-ring focus:ring-2 focus:ring-ring/50"
-          >
-        </div>
-        <div class="ml-auto">
-          <UiButton @click="createOpen = true">
-            <Plus class="size-3.5" />
-            New project
-          </UiButton>
-        </div>
-      </div>
+      <ListHeader v-model="query" placeholder="Find a project…">
+        <UiButton @click="createOpen = true">
+          <Plus class="size-3.5" />
+          New project
+        </UiButton>
+      </ListHeader>
 
       <!-- Grid -->
       <div v-if="filtered.length" class="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">

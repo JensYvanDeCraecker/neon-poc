@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import {
-  Plus, Database, MoreHorizontal, Trash2, Cpu, Settings, FolderInput, Search,
+  Plus, Database, MoreHorizontal, Trash2, Cpu, Settings, FolderInput,
 } from 'lucide-vue-next'
 import { toast } from 'vue-sonner'
 
@@ -126,23 +126,12 @@ async function copyClusterId(id: string) {
         </UiTabsList>
 
         <UiTabsContent value="clusters" class="mt-6">
-          <div class="flex flex-wrap items-center gap-3">
-            <div class="relative min-w-0 max-w-sm flex-1">
-              <Search class="pointer-events-none absolute left-3 top-1/2 size-3.5 -translate-y-1/2 text-muted-foreground" />
-              <input
-                v-model="clusterQuery"
-                type="text"
-                placeholder="Find a cluster by name, tag, status…"
-                class="h-9 w-full rounded-lg border border-border bg-card/60 pl-9 pr-3 text-sm outline-none placeholder:text-muted-foreground/70 focus:border-ring focus:ring-2 focus:ring-ring/50"
-              >
-            </div>
-            <div class="ml-auto">
-              <UiButton @click="createOpen = true">
-                <Plus class="size-3.5" />
-                New cluster
-              </UiButton>
-            </div>
-          </div>
+          <ListHeader v-model="clusterQuery" placeholder="Find a cluster by name, tag, status…">
+            <UiButton @click="createOpen = true">
+              <Plus class="size-3.5" />
+              New cluster
+            </UiButton>
+          </ListHeader>
           <div v-if="filteredClusters.length" class="mt-4 overflow-x-auto rounded-xl border border-border bg-card/30">
             <table class="w-full min-w-[760px] text-sm">
               <thead>

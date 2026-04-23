@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import {
-  Plus, Database, MoreHorizontal, Trash2, Copy, Check, Cpu, Settings, Eye, EyeOff,
-  Activity, HardDrive, Network, CheckCircle2, Circle, GitBranch, Zap, Shield, FolderInput, Search,
+  Plus, Database, MoreHorizontal, Trash2, Copy, Check, Settings, Eye, EyeOff,
+  Activity, HardDrive, Network, CheckCircle2, Circle, GitBranch, Zap, Shield, FolderInput,
 } from 'lucide-vue-next'
 import { toast } from 'vue-sonner'
 
@@ -307,23 +307,12 @@ const mockEvents = computed(() => {
 
         <!-- DATABASES -->
         <UiTabsContent value="databases" class="mt-6">
-          <div class="flex flex-wrap items-center gap-3">
-            <div class="relative min-w-0 max-w-sm flex-1">
-              <Search class="pointer-events-none absolute left-3 top-1/2 size-3.5 -translate-y-1/2 text-muted-foreground" />
-              <input
-                v-model="databaseQuery"
-                type="text"
-                placeholder="Find a database by name…"
-                class="h-9 w-full rounded-lg border border-border bg-card/60 pl-9 pr-3 text-sm outline-none placeholder:text-muted-foreground/70 focus:border-ring focus:ring-2 focus:ring-ring/50"
-              >
-            </div>
-            <div class="ml-auto">
-              <UiButton @click="createDbOpen = true">
-                <Plus class="size-3.5" />
-                New database
-              </UiButton>
-            </div>
-          </div>
+          <ListHeader v-model="databaseQuery" placeholder="Find a database by name…">
+            <UiButton @click="createDbOpen = true">
+              <Plus class="size-3.5" />
+              New database
+            </UiButton>
+          </ListHeader>
 
           <div v-if="filteredDatabases.length" class="mt-4 overflow-x-auto rounded-xl border border-border bg-card/30">
             <table class="w-full min-w-[640px] text-sm">
