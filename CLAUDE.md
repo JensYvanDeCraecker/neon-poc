@@ -10,12 +10,16 @@ Design spec: [docs/superpowers/specs/2026-04-22-neon-control-panel-design.md](do
 - **Spotlight/glow effects (`v-spotlight` + `<SpotlightGlow>`) go only on clickable surfaces** — applying them to passive cards creates false affordance.
 - **Deletion policy is refuse-while-non-empty** at org / project / cluster levels.
 - **Success feedback stays inline** (tooltip + icon swap via `useCopyFeedback`, or equivalent local signal). Toasts are reserved for errors and async failures — don't double-notify with both.
+- **Consistency across peer surfaces is mandatory.** Before building a header / toolbar / action row that parallels an existing one (project-detail ↔ projects-list, cluster-detail ↔ project-detail, etc.), diff against the reference and match its button sizes, spacing, copy pattern, and chrome structure. Variations need a concrete reason, not gut feel.
+- **Hero answers "what is this?", Settings answers "tell me more".** Identity (name, tags, resource ID) lives in the hero; lifecycle/reference metadata (created timestamp, region, immutable config) and editable settings live in the Settings tab. Computed counts that already appear elsewhere (tab badges, visible tables) don't belong in the hero either.
 
 ## Architecture seam (prototype → real backend)
 
 Mock store: `useState('neon-poc:mock-store', seed)` in [app/composables/useMockStore.ts](app/composables/useMockStore.ts). Feature composables (`useOrgs`, `useProjects`, `useClusters`, `useDatabases`, `useMe`) are the API seam — swapping in `$fetch('/api/v1/...')` replaces those files, not pages.
 
-Reusable UI primitives (prefer these to rolling new ones): `<Hint label="…">` wraps shadcn Tooltip with one-line ergonomics; `<TimeAgo :iso="…">` renders relative-with-absolute-on-hover; `<SpotlightGlow>` + `v-spotlight` directive for cursor-tracking glow (clickable surfaces only); `useCopyFeedback()` for button-level copy confirmation.
+Reusable UI primitives (prefer these to rolling new ones): `<Hint label="…">` wraps shadcn Tooltip with one-line ergonomics; `<TimeAgo :iso="…">` renders relative-with-absolute-on-hover; `<CopyIdPill :value label>` is the truncated-ID "copy to clipboard" affordance used next to resource names; `<SpotlightGlow>` + `v-spotlight` directive for cursor-tracking glow (clickable surfaces only); `useCopyFeedback()` for button-level copy confirmation.
+
+Peer detail-page templates: [project detail](app/pages/orgs/%5BorgSlug%5D/projects/%5BprojectSlug%5D/index.vue) and [cluster detail](app/pages/orgs/%5BorgSlug%5D/projects/%5BprojectSlug%5D/clusters/%5BclusterName%5D/index.vue) share the shape — hero = breadcrumb + `name [<CopyIdPill>] [status badge?]` + tag strip; list tab (Clusters / Databases) = search input left, default-size action button right, `mt-4` rounded-xl table; Settings tab = `<KVRow>` metadata rows + `<TagInput>` editor + Move/Danger cards. Copy the shape for new detail pages.
 
 ## Stack gotchas
 

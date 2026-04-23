@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import {
-  Plus, Database, MoreHorizontal, Trash2, Copy, Check, Cpu, Settings, FolderInput,
+  Plus, Database, MoreHorizontal, Trash2, Cpu, Settings, FolderInput, Search,
 } from 'lucide-vue-next'
 import { toast } from 'vue-sonner'
 
@@ -19,6 +19,18 @@ const project = computed(() =>
 const { list: clusters, remove: removeCluster, databaseCount } = useClusters(
   computed(() => project.value?.id),
 )
+
+const clusterQuery = ref('')
+const filteredClusters = computed(() => {
+  const q = clusterQuery.value.trim().toLowerCase()
+  if (!q) return clusters.value
+  return clusters.value.filter((c) =>
+    c.name.toLowerCase().includes(q) ||
+    c.tags.some((t) => t.includes(q)) ||
+    c.status.includes(q) ||
+    String(c.pgVersion).includes(q),
+  )
+})
 
 const createOpen = ref(false)
 const deleteClusterTarget = ref<Cluster | null>(null)
@@ -57,14 +69,6 @@ async function doDeleteProject() {
   await navigateTo(`/orgs/${org.value.slug}/projects`)
 }
 
-const copiedProjectId = useCopyFeedback()
-function copyId(id: string) {
-  navigator.clipboard.writeText(id).catch(() => {})
-  copiedProjectId.flash()
-}
-
-// Dropdown-menu copy: the menu dismisses on select so there's no element to
-// flash a tooltip against — a toast is the only visible confirmation.
 // Wrap project.tags in a writable computed so v-model on TagInput pushes the
 // full new array through updateProject(). TagInput only emits on commit (Enter
 // / comma / space / blur), so this fires once per edit, not per keystroke.
@@ -78,6 +82,8 @@ const projectTagsModel = computed<string[]>({
   },
 })
 
+// Dropdown-menu copy: the menu dismisses on select so there's no element to
+// flash a tooltip against — a toast is the only visible confirmation.
 async function copyClusterId(id: string) {
   try {
     await navigator.clipboard.writeText(id)
@@ -104,35 +110,9 @@ async function copyClusterId(id: string) {
             </div>
             <div class="mt-1 flex items-baseline gap-3">
               <h1 class="text-3xl font-semibold tracking-tight text-foreground">{{ project.name }}</h1>
-              <Hint
-                :label="copiedProjectId.copied.value ? 'Copied' : `Copy project ID · ${project.id}`"
-                :open="copiedProjectId.copied.value || undefined"
-              >
-                <button
-                  class="inline-flex items-center gap-1 rounded-md border border-transparent px-1.5 py-0.5 font-mono text-[0.7rem] transition-colors hover:border-border hover:bg-muted hover:text-foreground"
-                  :class="copiedProjectId.copied.value ? 'text-primary' : 'text-muted-foreground'"
-                  @click="copyId(project.id)"
-                >
-                  <span class="truncate max-w-[12rem]">{{ project.id.slice(0, 8) }}…{{ project.id.slice(-4) }}</span>
-                  <Check v-if="copiedProjectId.copied.value" class="size-3" />
-                  <Copy v-else class="size-3" />
-                </button>
-              </Hint>
+              <CopyIdPill :value="project.id" label="Copy project ID" />
             </div>
-            <p class="mt-2 text-sm text-muted-foreground">
-              Created {{ relativeTime(project.createdAt) }} · {{ clusters.length }} cluster{{ clusters.length === 1 ? '' : 's' }}
-            </p>
             <TagList v-if="project.tags.length" :tags="project.tags" size="md" class="mt-3" />
-          </div>
-          <div class="flex items-center gap-2">
-            <UiButton variant="outline" size="sm" @click="activeTab = 'settings'">
-              <Settings class="size-3.5" />
-              Settings
-            </UiButton>
-            <UiButton @click="createOpen = true">
-              <Plus class="size-3.5" />
-              New cluster
-            </UiButton>
           </div>
         </div>
       </div>
@@ -158,7 +138,24 @@ async function copyClusterId(id: string) {
         </UiTabsList>
 
         <UiTabsContent value="clusters" class="mt-6">
-          <div v-if="clusters.length" class="overflow-x-auto rounded-xl border border-border bg-card/30">
+          <div class="flex flex-wrap items-center gap-3">
+            <div class="relative min-w-0 max-w-sm flex-1">
+              <Search class="pointer-events-none absolute left-3 top-1/2 size-3.5 -translate-y-1/2 text-muted-foreground" />
+              <input
+                v-model="clusterQuery"
+                type="text"
+                placeholder="Find a cluster by name, tag, status…"
+                class="h-9 w-full rounded-lg border border-border bg-card/60 pl-9 pr-3 text-sm outline-none placeholder:text-muted-foreground/70 focus:border-ring focus:ring-2 focus:ring-ring/50"
+              >
+            </div>
+            <div class="ml-auto">
+              <UiButton @click="createOpen = true">
+                <Plus class="size-3.5" />
+                New cluster
+              </UiButton>
+            </div>
+          </div>
+          <div v-if="filteredClusters.length" class="mt-4 overflow-x-auto rounded-xl border border-border bg-card/30">
             <table class="w-full min-w-[760px] text-sm">
               <thead>
                 <tr class="border-b border-border text-left">
@@ -175,7 +172,7 @@ async function copyClusterId(id: string) {
               </thead>
               <tbody>
                 <tr
-                  v-for="cluster in clusters"
+                  v-for="cluster in filteredClusters"
                   :key="cluster.id"
                   class="border-b border-border/60 last:border-b-0 transition-colors hover:bg-card/60"
                 >
@@ -254,7 +251,17 @@ async function copyClusterId(id: string) {
               </tbody>
             </table>
           </div>
-          <div v-else class="rounded-xl border border-dashed border-border bg-card/30 px-6 sm:px-8 py-16 text-center">
+          <!-- Has clusters, but none match the current query -->
+          <div
+            v-else-if="clusters.length"
+            class="mt-4 rounded-xl border border-dashed border-border bg-card/30 px-6 sm:px-8 py-12 text-center"
+          >
+            <p class="text-sm text-muted-foreground">
+              No clusters match <span class="font-mono text-foreground">"{{ clusterQuery }}"</span>.
+            </p>
+          </div>
+          <!-- No clusters at all -->
+          <div v-else class="mt-4 rounded-xl border border-dashed border-border bg-card/30 px-6 sm:px-8 py-16 text-center">
             <div class="mx-auto flex size-12 items-center justify-center rounded-xl bg-primary/10 text-primary">
               <Cpu class="size-5" />
             </div>
@@ -288,6 +295,12 @@ async function copyClusterId(id: string) {
                 <div class="flex items-center justify-between rounded-lg border border-border/60 bg-background/50 px-3 py-2">
                   <span class="font-mono text-[0.7rem] uppercase tracking-wider text-muted-foreground">Project ID</span>
                   <span class="font-mono text-xs text-muted-foreground">{{ project.id }}</span>
+                </div>
+                <div class="flex items-center justify-between rounded-lg border border-border/60 bg-background/50 px-3 py-2">
+                  <span class="font-mono text-[0.7rem] uppercase tracking-wider text-muted-foreground">Created</span>
+                  <span class="text-sm text-muted-foreground">
+                    <TimeAgo :iso="project.createdAt" />
+                  </span>
                 </div>
                 <div class="rounded-lg border border-border/60 bg-background/50 px-3 py-2">
                   <div class="mb-2 font-mono text-[0.7rem] uppercase tracking-wider text-muted-foreground">Tags</div>

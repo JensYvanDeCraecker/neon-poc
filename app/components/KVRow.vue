@@ -17,7 +17,7 @@ defineProps<{
         small ? 'text-xs text-muted-foreground' : 'text-sm text-foreground',
       ]"
     >
-      {{ value }}
+      <slot>{{ value }}</slot>
     </span>
   </div>
 </template>

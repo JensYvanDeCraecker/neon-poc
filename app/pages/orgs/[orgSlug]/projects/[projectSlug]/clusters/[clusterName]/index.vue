@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import {
   Plus, Database, MoreHorizontal, Trash2, Copy, Check, Cpu, Settings, Eye, EyeOff,
-  Activity, HardDrive, Network, CheckCircle2, Circle, GitBranch, Zap, Shield, FolderInput,
+  Activity, HardDrive, Network, CheckCircle2, Circle, GitBranch, Zap, Shield, FolderInput, Search,
 } from 'lucide-vue-next'
 import { toast } from 'vue-sonner'
 
@@ -26,6 +26,13 @@ const cluster = computed(() => clustersInProject.value.find((c) => c.name === cl
 const { list: databases, remove: removeDatabase } = useDatabases(
   computed(() => cluster.value?.id),
 )
+
+const databaseQuery = ref('')
+const filteredDatabases = computed(() => {
+  const q = databaseQuery.value.trim().toLowerCase()
+  if (!q) return databases.value
+  return databases.value.filter((d) => d.name.toLowerCase().includes(q))
+})
 
 const selectedDbName = ref<string | undefined>()
 watch(
@@ -87,7 +94,6 @@ async function doDeleteDb() {
 }
 
 // One copy-feedback ref per button so each tooltip flashes independently.
-const copiedClusterId = useCopyFeedback()
 const copiedDsn = useCopyFeedback()
 const copiedPsql = useCopyFeedback()
 
@@ -141,6 +147,7 @@ const mockEvents = computed(() => {
             </div>
             <div class="mt-1 flex items-baseline gap-3">
               <h1 class="text-3xl font-semibold tracking-tight text-foreground">{{ cluster.name }}</h1>
+              <CopyIdPill :value="cluster.id" label="Copy cluster ID" />
               <ClusterStatusBadge :status="cluster.status" />
             </div>
             <TagList v-if="cluster.tags.length" :tags="cluster.tags" size="md" class="mt-3" />
@@ -164,26 +171,6 @@ const mockEvents = computed(() => {
                 <span class="font-mono text-xs">{{ cluster.region }}</span>
               </div>
             </div>
-          </div>
-          <div class="flex items-center gap-2">
-            <Hint
-              :label="copiedClusterId.copied.value ? 'Copied' : `Copy cluster ID · ${cluster.id}`"
-              :open="copiedClusterId.copied.value || undefined"
-            >
-              <UiButton
-                variant="outline"
-                size="sm"
-                @click="copyWithFeedback(cluster.id, copiedClusterId)"
-              >
-                <Check v-if="copiedClusterId.copied.value" class="size-3.5" />
-                <Copy v-else class="size-3.5" />
-                {{ copiedClusterId.copied.value ? 'Copied' : 'Copy ID' }}
-              </UiButton>
-            </Hint>
-            <UiButton size="sm" @click="() => { activeTab = 'databases'; createDbOpen = true }">
-              <Plus class="size-3.5" />
-              New database
-            </UiButton>
           </div>
         </div>
       </div>
@@ -332,20 +319,25 @@ const mockEvents = computed(() => {
 
         <!-- DATABASES -->
         <UiTabsContent value="databases" class="mt-6">
-          <div class="flex items-center justify-between">
-            <div>
-              <h3 class="text-sm font-semibold text-foreground">Databases</h3>
-              <p class="text-xs text-muted-foreground">
-                Postgres databases inside this cluster. Each has its own credentials and schema.
-              </p>
+          <div class="flex flex-wrap items-center gap-3">
+            <div class="relative min-w-0 max-w-sm flex-1">
+              <Search class="pointer-events-none absolute left-3 top-1/2 size-3.5 -translate-y-1/2 text-muted-foreground" />
+              <input
+                v-model="databaseQuery"
+                type="text"
+                placeholder="Find a database by name…"
+                class="h-9 w-full rounded-lg border border-border bg-card/60 pl-9 pr-3 text-sm outline-none placeholder:text-muted-foreground/70 focus:border-ring focus:ring-2 focus:ring-ring/50"
+              >
             </div>
-            <UiButton size="sm" @click="createDbOpen = true">
-              <Plus class="size-3.5" />
-              New database
-            </UiButton>
+            <div class="ml-auto">
+              <UiButton @click="createDbOpen = true">
+                <Plus class="size-3.5" />
+                New database
+              </UiButton>
+            </div>
           </div>
 
-          <div v-if="databases.length" class="mt-4 overflow-x-auto rounded-xl border border-border bg-card/30">
+          <div v-if="filteredDatabases.length" class="mt-4 overflow-x-auto rounded-xl border border-border bg-card/30">
             <table class="w-full min-w-[640px] text-sm">
               <thead>
                 <tr class="border-b border-border text-left">
@@ -357,7 +349,7 @@ const mockEvents = computed(() => {
               </thead>
               <tbody>
                 <tr
-                  v-for="db in databases"
+                  v-for="db in filteredDatabases"
                   :key="db.id"
                   class="border-b border-border/60 last:border-b-0 transition-colors hover:bg-card/60"
                 >
@@ -407,6 +399,16 @@ const mockEvents = computed(() => {
               </tbody>
             </table>
           </div>
+          <!-- Has databases, but none match the current query -->
+          <div
+            v-else-if="databases.length"
+            class="mt-4 rounded-xl border border-dashed border-border bg-card/30 px-6 sm:px-8 py-12 text-center"
+          >
+            <p class="text-sm text-muted-foreground">
+              No databases match <span class="font-mono text-foreground">"{{ databaseQuery }}"</span>.
+            </p>
+          </div>
+          <!-- No databases at all -->
           <div v-else class="mt-4 rounded-xl border border-dashed border-border bg-card/30 px-6 sm:px-8 py-16 text-center">
             <div class="mx-auto flex size-12 items-center justify-center rounded-xl bg-primary/10 text-primary">
               <Database class="size-5" />
@@ -583,6 +585,9 @@ const mockEvents = computed(() => {
                 <KVRow label="Cluster ID" :value="cluster.id" mono small />
                 <KVRow label="Region" :value="cluster.region" mono small />
                 <KVRow label="Connection role" :value="clusterAppRole(cluster)" mono small />
+                <KVRow label="Created">
+                  <TimeAgo :iso="cluster.createdAt" />
+                </KVRow>
                 <div class="rounded-lg border border-border/60 bg-background/40 px-3 py-2">
                   <div class="mb-2 font-mono text-[0.7rem] uppercase tracking-wider text-muted-foreground">Tags</div>
                   <TagInput v-model="clusterTagsModel" placeholder="production, hot, tier:gold, …" />
