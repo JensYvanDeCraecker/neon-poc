@@ -274,25 +274,13 @@ async function copyClusterId(id: string) {
               <h3 class="text-sm font-semibold text-foreground">General</h3>
               <p class="mt-1 text-xs text-muted-foreground">Project metadata. Renames and slug changes are post-MVP.</p>
               <div class="mt-4 space-y-3">
-                <div class="flex items-center justify-between rounded-lg border border-border/60 bg-background/50 px-3 py-2">
-                  <span class="font-mono text-[0.7rem] uppercase tracking-wider text-muted-foreground">Name</span>
-                  <span class="text-sm text-foreground">{{ project.name }}</span>
-                </div>
-                <div class="flex items-center justify-between rounded-lg border border-border/60 bg-background/50 px-3 py-2">
-                  <span class="font-mono text-[0.7rem] uppercase tracking-wider text-muted-foreground">Slug</span>
-                  <span class="font-mono text-sm text-foreground">{{ project.slug }}</span>
-                </div>
-                <div class="flex items-center justify-between rounded-lg border border-border/60 bg-background/50 px-3 py-2">
-                  <span class="font-mono text-[0.7rem] uppercase tracking-wider text-muted-foreground">Project ID</span>
-                  <span class="font-mono text-xs text-muted-foreground">{{ project.id }}</span>
-                </div>
-                <div class="flex items-center justify-between rounded-lg border border-border/60 bg-background/50 px-3 py-2">
-                  <span class="font-mono text-[0.7rem] uppercase tracking-wider text-muted-foreground">Created</span>
-                  <span class="text-sm text-muted-foreground">
-                    <TimeAgo :iso="project.createdAt" />
-                  </span>
-                </div>
-                <div class="rounded-lg border border-border/60 bg-background/50 px-3 py-2">
+                <KVRow label="Name" :value="project.name" />
+                <KVRow label="Slug" :value="project.slug" mono />
+                <KVRow label="Project ID" :value="project.id" mono small />
+                <KVRow label="Created">
+                  <TimeAgo :iso="project.createdAt" />
+                </KVRow>
+                <div class="rounded-lg border border-border/60 bg-background/40 px-3 py-2">
                   <div class="mb-2 font-mono text-[0.7rem] uppercase tracking-wider text-muted-foreground">Tags</div>
                   <TagInput v-model="projectTagsModel" placeholder="production, team:platform, …" />
                 </div>
