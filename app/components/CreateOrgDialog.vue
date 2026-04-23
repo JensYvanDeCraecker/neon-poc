@@ -57,15 +57,11 @@ watch(open, (v) => { if (!v) reset() })
 <template>
   <UiDialog v-model:open="open">
     <UiDialogContent class="sm:max-w-[480px]">
-      <UiDialogHeader>
-        <div class="mb-2 flex size-9 items-center justify-center rounded-lg bg-primary/15 text-primary">
-          <Building2 class="size-4" />
-        </div>
-        <UiDialogTitle>Create organization</UiDialogTitle>
-        <UiDialogDescription>
-          An organization is the top-level tenant boundary. Projects, clusters, and members all live inside it.
-        </UiDialogDescription>
-      </UiDialogHeader>
+      <CreateDialogHeader
+        :icon="Building2"
+        title="Create organization"
+        description="An organization is the top-level tenant boundary. Projects, clusters, and members all live inside it."
+      />
 
       <form class="space-y-4" @submit.prevent="submit">
         <div class="space-y-1.5">

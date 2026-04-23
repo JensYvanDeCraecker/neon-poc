@@ -62,17 +62,13 @@ async function submit() {
 <template>
   <UiDialog v-model:open="open">
     <UiDialogContent class="sm:max-w-[520px]">
-      <UiDialogHeader>
-        <div class="mb-2 flex size-9 items-center justify-center rounded-lg bg-primary/15 text-primary">
-          <FolderInput class="size-4" />
-        </div>
-        <UiDialogTitle>Move cluster</UiDialogTitle>
-        <UiDialogDescription>
+      <CreateDialogHeader :icon="FolderInput" title="Move cluster">
+        <template #description>
           Move <span class="font-mono text-foreground">{{ cluster.name }}</span>
           to another project within <span class="text-foreground">{{ sourceProject.name }}</span>'s organization.
           Databases move with the cluster.
-        </UiDialogDescription>
-      </UiDialogHeader>
+        </template>
+      </CreateDialogHeader>
 
       <!-- source → target summary -->
       <div class="flex items-center gap-3 rounded-lg border border-border/60 bg-background/40 px-3 py-2.5">

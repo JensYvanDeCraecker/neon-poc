@@ -64,15 +64,11 @@ async function submit() {
 <template>
   <UiDialog v-model:open="open">
     <UiDialogContent class="sm:max-w-[480px]">
-      <UiDialogHeader>
-        <div class="mb-2 flex size-9 items-center justify-center rounded-lg bg-primary/15 text-primary">
-          <FolderPlus class="size-4" />
-        </div>
-        <UiDialogTitle>Create project</UiDialogTitle>
-        <UiDialogDescription>
-          Projects group Postgres clusters within an organization.
-        </UiDialogDescription>
-      </UiDialogHeader>
+      <CreateDialogHeader
+        :icon="FolderPlus"
+        title="Create project"
+        description="Projects group Postgres clusters within an organization."
+      />
 
       <form class="space-y-4" @submit.prevent="submit">
         <div class="space-y-1.5">

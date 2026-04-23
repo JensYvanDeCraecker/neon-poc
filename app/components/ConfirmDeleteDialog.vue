@@ -47,13 +47,12 @@ async function confirm() {
 <template>
   <UiDialog v-model:open="open">
     <UiDialogContent class="sm:max-w-[480px]">
-      <UiDialogHeader>
-        <div class="mb-2 flex size-9 items-center justify-center rounded-lg bg-destructive/15 text-destructive">
-          <TriangleAlert class="size-4" />
-        </div>
-        <UiDialogTitle>{{ title }}</UiDialogTitle>
-        <UiDialogDescription v-if="description">{{ description }}</UiDialogDescription>
-      </UiDialogHeader>
+      <CreateDialogHeader
+        tone="danger"
+        :icon="TriangleAlert"
+        :title="title"
+        :description="description"
+      />
 
       <div class="space-y-3">
         <p class="text-sm text-muted-foreground">

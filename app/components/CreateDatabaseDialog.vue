@@ -45,15 +45,11 @@ async function submit() {
 <template>
   <UiDialog v-model:open="open">
     <UiDialogContent class="sm:max-w-[480px]">
-      <UiDialogHeader>
-        <div class="mb-2 flex size-9 items-center justify-center rounded-lg bg-primary/15 text-primary">
-          <Database class="size-4" />
-        </div>
-        <UiDialogTitle>Create database</UiDialogTitle>
-        <UiDialogDescription>
-          Creates a new Postgres database inside this cluster. The cluster's connection role is automatically granted access.
-        </UiDialogDescription>
-      </UiDialogHeader>
+      <CreateDialogHeader
+        :icon="Database"
+        title="Create database"
+        description="Creates a new Postgres database inside this cluster. The cluster's connection role is automatically granted access."
+      />
 
       <form class="space-y-4" @submit.prevent="submit">
         <div class="space-y-1.5">
