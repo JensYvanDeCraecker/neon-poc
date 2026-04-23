@@ -31,6 +31,7 @@ withDefaults(defineProps<{
         v-model="model"
         type="text"
         :placeholder="placeholder"
+        :aria-label="placeholder"
         class="h-9 w-full rounded-lg border border-border bg-card/60 pl-9 pr-3 text-sm outline-none placeholder:text-muted-foreground/70 focus:border-ring focus:ring-2 focus:ring-ring/50"
       >
     </div>
