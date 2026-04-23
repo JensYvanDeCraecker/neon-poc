@@ -29,16 +29,21 @@ function invite() {
   inviteOpen.value = true
 }
 
-const copiedToken = useCopyFeedback()
+// Track copy-feedback per-row so clicking "copy" on one invitation doesn't
+// light up the Check icon on every row.
+const recentlyCopiedToken = ref<string | null>(null)
+let copyResetTimer: ReturnType<typeof setTimeout> | undefined
 function copyToken(tok: string) {
   navigator.clipboard.writeText(tok).catch(() => {})
-  copiedToken.flash()
+  recentlyCopiedToken.value = tok
+  if (copyResetTimer) clearTimeout(copyResetTimer)
+  copyResetTimer = setTimeout(() => { recentlyCopiedToken.value = null }, 1500)
 }
 
-async function acceptInvite(id: string) {
+async function acceptInvite(id: string, email: string) {
   try {
     await acceptInvitation(id)
-    toast.success('Invitation accepted')
+    toast.success('Invitation accepted', { description: `${email} is now a member.` })
   }
   catch (err: any) {
     toast.error('Could not accept invitation', { description: err?.message })
@@ -171,25 +176,25 @@ async function revokeInvite(id: string, email: string) {
                 <td class="px-4 py-3">
                   <div class="flex flex-wrap items-center justify-end gap-2">
                     <Hint
-                      :label="copiedToken.copied.value ? 'Copied' : 'Copy invitation token'"
-                      :open="copiedToken.copied.value || undefined"
+                      :label="recentlyCopiedToken === inv.token ? 'Copied' : 'Copy invitation token'"
+                      :open="recentlyCopiedToken === inv.token || undefined"
                     >
                       <button
                         class="inline-flex items-center gap-1.5 rounded-md border border-border bg-background px-2 py-1 font-mono text-[0.7rem] transition-colors hover:border-primary/50 hover:text-foreground"
-                        :class="copiedToken.copied.value ? 'text-primary' : 'text-muted-foreground'"
+                        :class="recentlyCopiedToken === inv.token ? 'text-primary' : 'text-muted-foreground'"
                         @click="copyToken(inv.token)"
                       >
-                        <Check v-if="copiedToken.copied.value" class="size-3" />
+                        <Check v-if="recentlyCopiedToken === inv.token" class="size-3" />
                         <Copy v-else class="size-3" />
                         {{ inv.token }}
                       </button>
                     </Hint>
-                    <UiButton size="sm" variant="outline" @click="acceptInvite(inv.id)">
-                      <Check class="size-3" />
+                    <UiButton size="sm" variant="outline" @click="acceptInvite(inv.id, inv.email)">
+                      <Check class="size-3.5" />
                       Accept
                     </UiButton>
                     <UiButton size="sm" variant="ghost" class="text-destructive hover:bg-destructive/10 hover:text-destructive" @click="revokeInvite(inv.id, inv.email)">
-                      <X class="size-3" />
+                      <X class="size-3.5" />
                       Revoke
                     </UiButton>
                   </div>
