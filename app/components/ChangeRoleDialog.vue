@@ -25,6 +25,10 @@ watch(open, (v) => {
   if (v) {
     role.value = props.member.role === 'admin' ? 'admin' : 'member'
     error.value = null
+    // Force pending off in case a previous submit was cancelled mid-flight —
+    // without this the Submit button would stay disabled until the stale
+    // promise resolves.
+    pending.value = false
   }
 })
 

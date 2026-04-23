@@ -40,7 +40,7 @@ async function confirm() {
   try {
     await props.onConfirm()
     open.value = false
-    reset()
+    // watch(open) handles reset() when open flips to false.
   }
   catch (err: any) {
     error.value = err?.message ?? 'Something went wrong'
