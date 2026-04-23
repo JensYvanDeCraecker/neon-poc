@@ -194,16 +194,15 @@ async function copyClusterId(id: string) {
                   </td>
                   <td class="px-4 py-2.5 text-right">
                     <UiDropdownMenu>
-                      <Hint label="More actions">
-                        <UiDropdownMenuTrigger as-child>
-                          <button
-                            type="button"
-                            class="grid size-7 place-items-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
-                          >
-                            <MoreHorizontal class="size-3.5" />
-                          </button>
-                        </UiDropdownMenuTrigger>
-                      </Hint>
+                      <UiDropdownMenuTrigger as-child>
+                        <button
+                          type="button"
+                          class="grid size-7 place-items-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                          :aria-label="`Actions for ${cluster.name}`"
+                        >
+                          <MoreHorizontal class="size-3.5" />
+                        </button>
+                      </UiDropdownMenuTrigger>
                       <UiDropdownMenuContent align="end" class="w-[180px]">
                         <UiDropdownMenuItem @select="navigateTo(`/orgs/${orgSlug}/projects/${projectSlug}/clusters/${cluster.name}`)">
                           Open

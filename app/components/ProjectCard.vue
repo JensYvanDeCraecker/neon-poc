@@ -90,19 +90,20 @@ async function copyProjectId() {
       :aria-label="`Open project ${project.name}`"
     />
 
-    <!-- Context menu: z-10 to sit above the NuxtLink overlay. -->
+    <!-- Context menu: z-10 to sit above the NuxtLink overlay. Do NOT wrap the
+         trigger in <Hint> — Tooltip's `as-child` and DropdownMenu's `as-child`
+         both try to adopt the same <button>, and the menu's click handler gets
+         lost. aria-label on the button carries the same information. -->
     <UiDropdownMenu>
-      <Hint label="More actions">
-        <UiDropdownMenuTrigger as-child>
-          <button
-            type="button"
-            class="absolute right-3 top-3 z-10 grid size-7 place-items-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-            :aria-label="`Actions for ${project.name}`"
-          >
-            <MoreHorizontal class="size-3.5" />
-          </button>
-        </UiDropdownMenuTrigger>
-      </Hint>
+      <UiDropdownMenuTrigger as-child>
+        <button
+          type="button"
+          class="absolute right-3 top-3 z-10 grid size-7 place-items-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          :aria-label="`Actions for ${project.name}`"
+        >
+          <MoreHorizontal class="size-3.5" />
+        </button>
+      </UiDropdownMenuTrigger>
       <UiDropdownMenuContent align="end" class="w-[180px]">
         <UiDropdownMenuItem @select="navigateTo(to)">
           Open
