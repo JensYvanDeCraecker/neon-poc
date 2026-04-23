@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { Plus, FolderGit2 } from 'lucide-vue-next'
+import { toast } from 'vue-sonner'
 
 const route = useRoute()
 const orgSlug = computed(() => route.params.orgSlug as string)
@@ -7,7 +8,7 @@ const orgSlug = computed(() => route.params.orgSlug as string)
 const { findBySlug } = useOrgs()
 const org = computed(() => findBySlug(orgSlug.value))
 
-const { list: projects, clusterCount } = useProjects(computed(() => org.value?.id))
+const { list: projects, clusterCount, remove: removeProject } = useProjects(computed(() => org.value?.id))
 
 const query = ref('')
 const filtered = computed(() =>
@@ -25,6 +26,22 @@ const totalClusters = computed(() =>
 )
 
 const createOpen = ref(false)
+
+const deleteTarget = ref<Project | null>(null)
+const deleteOpen = ref(false)
+watch(deleteOpen, (v) => { if (!v) deleteTarget.value = null })
+
+function askDelete(project: Project) {
+  deleteTarget.value = project
+  deleteOpen.value = true
+}
+
+async function doDelete() {
+  if (!deleteTarget.value) return
+  const name = deleteTarget.value.name
+  await removeProject(deleteTarget.value.id)
+  toast.success('Project deleted', { description: name })
+}
 </script>
 
 <template>
@@ -67,6 +84,7 @@ const createOpen = ref(false)
           :key="project.id"
           :project="project"
           :org-slug="orgSlug"
+          @request-delete="askDelete"
         />
       </div>
 
@@ -99,6 +117,16 @@ const createOpen = ref(false)
       v-model:open="createOpen"
       :org-id="org.id"
       :org-slug="org.slug"
+    />
+
+    <ConfirmDeleteDialog
+      v-if="deleteTarget"
+      v-model:open="deleteOpen"
+      :title="`Delete project ${deleteTarget.name}`"
+      description="All clusters in this project must be deleted first."
+      :confirmation-text="deleteTarget.slug"
+      resource-label="project"
+      :on-confirm="doDelete"
     />
   </div>
 </template>
