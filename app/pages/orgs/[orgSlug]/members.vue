@@ -24,10 +24,9 @@ const filteredMembers = computed(() => {
   )
 })
 
+const inviteOpen = ref(false)
 function invite() {
-  toast('Invitations are mocked', {
-    description: 'In the real app this would issue a token and email it to the invitee.',
-  })
+  inviteOpen.value = true
 }
 
 const copiedToken = useCopyFeedback()
@@ -171,5 +170,11 @@ function copyToken(tok: string) {
         </div>
       </div>
     </section>
+
+    <InviteMemberDialog
+      v-if="org"
+      v-model:open="inviteOpen"
+      :org-id="org.id"
+    />
   </div>
 </template>
