@@ -91,34 +91,27 @@ const createOpen = ref(false)
       </div>
 
       <!-- Empty state: there ARE projects, just none match the query -->
-      <div
+      <EmptyState
         v-else-if="projects.length"
-        class="mt-6 rounded-xl border border-dashed border-border bg-card/30 px-6 sm:px-8 py-12 text-center"
+        variant="filter"
+        class="mt-6"
       >
-        <p class="text-sm text-muted-foreground">
-          No projects match <span class="font-mono text-foreground">"{{ query }}"</span>.
-        </p>
-      </div>
+        No projects match <span class="font-mono text-foreground">"{{ query }}"</span>.
+      </EmptyState>
 
       <!-- Empty state: no projects at all -->
-      <div
+      <EmptyState
         v-else
-        class="mt-6 rounded-xl border border-dashed border-border bg-card/30 px-6 sm:px-8 py-16 text-center"
+        :icon="FolderGit2"
+        title="No projects yet"
+        description="Create your first project to start provisioning Postgres clusters."
+        class="mt-6"
       >
-        <div class="mx-auto flex size-12 items-center justify-center rounded-xl bg-primary/10 text-primary">
-          <FolderGit2 class="size-5" />
-        </div>
-        <h3 class="mt-3 text-base font-semibold text-foreground">No projects yet</h3>
-        <p class="mx-auto mt-1 max-w-sm text-sm text-muted-foreground">
-          Create your first project to start provisioning Postgres clusters.
-        </p>
-        <div class="mt-5">
-          <UiButton @click="createOpen = true">
-            <Plus class="size-3.5" />
-            New project
-          </UiButton>
-        </div>
-      </div>
+        <UiButton @click="createOpen = true">
+          <Plus class="size-3.5" />
+          New project
+        </UiButton>
+      </EmptyState>
     </section>
 
     <CreateProjectDialog

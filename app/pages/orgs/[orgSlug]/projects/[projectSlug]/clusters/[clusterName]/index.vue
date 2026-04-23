@@ -394,54 +394,43 @@ const mockEvents = computed(() => {
             </table>
           </div>
           <!-- Has databases, but none match the current query -->
-          <div
+          <EmptyState
             v-else-if="databases.length"
-            class="mt-4 rounded-xl border border-dashed border-border bg-card/30 px-6 sm:px-8 py-12 text-center"
+            variant="filter"
+            class="mt-4"
           >
-            <p class="text-sm text-muted-foreground">
-              No databases match <span class="font-mono text-foreground">"{{ databaseQuery }}"</span>.
-            </p>
-          </div>
+            No databases match <span class="font-mono text-foreground">"{{ databaseQuery }}"</span>.
+          </EmptyState>
           <!-- No databases at all -->
-          <div v-else class="mt-4 rounded-xl border border-dashed border-border bg-card/30 px-6 sm:px-8 py-16 text-center">
-            <div class="mx-auto flex size-12 items-center justify-center rounded-xl bg-primary/10 text-primary">
-              <Database class="size-5" />
-            </div>
-            <h3 class="mt-3 text-base font-semibold text-foreground">No databases yet</h3>
-            <p class="mx-auto mt-1 max-w-sm text-sm text-muted-foreground">
-              Create the first database to start using this cluster.
-            </p>
-            <div class="mt-5">
-              <UiButton @click="createDbOpen = true">
-                <Plus class="size-3.5" />
-                New database
-              </UiButton>
-            </div>
-          </div>
+          <EmptyState
+            v-else
+            :icon="Database"
+            title="No databases yet"
+            description="Create the first database to start using this cluster."
+            class="mt-4"
+          >
+            <UiButton @click="createDbOpen = true">
+              <Plus class="size-3.5" />
+              New database
+            </UiButton>
+          </EmptyState>
         </UiTabsContent>
 
         <!-- CONNECTION -->
         <UiTabsContent value="connection" class="mt-6">
           <div class="mx-auto max-w-3xl space-y-6">
             <!-- Empty state when there are no databases to connect to -->
-            <div
+            <EmptyState
               v-if="!databases.length"
-              class="rounded-xl border border-dashed border-border bg-card/30 px-6 sm:px-8 py-12 text-center"
+              :icon="Database"
+              title="No databases to connect to yet"
+              description="Create your first database in this cluster to see a connection string."
             >
-              <div class="mx-auto flex size-12 items-center justify-center rounded-xl bg-primary/10 text-primary">
-                <Database class="size-5" />
-              </div>
-              <h3 class="mt-3 text-base font-semibold text-foreground">No databases to connect to yet</h3>
-              <p class="mx-auto mt-1 max-w-sm text-sm text-muted-foreground">
-                Create your first database in this cluster to see a connection string.
-              </p>
-              <div class="mt-5">
-                <UiButton size="sm" @click="createDbOpen = true">
-                  <Plus class="size-3.5" />
-                  New database
-                </UiButton>
-              </div>
-            </div>
+              <UiButton @click="createDbOpen = true">
+                <Plus class="size-3.5" />
+                New database
+              </UiButton>
+            </EmptyState>
 
             <template v-else>
               <!-- Role explainer -->
@@ -655,8 +644,6 @@ const mockEvents = computed(() => {
   </div>
 
   <div v-else class="mx-auto max-w-[1280px] px-4 sm:px-6 lg:px-8 py-16">
-    <div class="rounded-xl border border-dashed border-border bg-card/30 px-6 sm:px-8 py-16 text-center">
-      <p class="text-sm text-muted-foreground">Cluster not found.</p>
-    </div>
+    <EmptyState variant="filter">Cluster not found.</EmptyState>
   </div>
 </template>

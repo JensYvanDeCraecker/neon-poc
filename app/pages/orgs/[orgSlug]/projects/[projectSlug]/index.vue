@@ -246,30 +246,26 @@ async function copyClusterId(id: string) {
             </table>
           </div>
           <!-- Has clusters, but none match the current query -->
-          <div
+          <EmptyState
             v-else-if="clusters.length"
-            class="mt-4 rounded-xl border border-dashed border-border bg-card/30 px-6 sm:px-8 py-12 text-center"
+            variant="filter"
+            class="mt-4"
           >
-            <p class="text-sm text-muted-foreground">
-              No clusters match <span class="font-mono text-foreground">"{{ clusterQuery }}"</span>.
-            </p>
-          </div>
+            No clusters match <span class="font-mono text-foreground">"{{ clusterQuery }}"</span>.
+          </EmptyState>
           <!-- No clusters at all -->
-          <div v-else class="mt-4 rounded-xl border border-dashed border-border bg-card/30 px-6 sm:px-8 py-16 text-center">
-            <div class="mx-auto flex size-12 items-center justify-center rounded-xl bg-primary/10 text-primary">
-              <Cpu class="size-5" />
-            </div>
-            <h3 class="mt-3 text-base font-semibold text-foreground">No clusters yet</h3>
-            <p class="mx-auto mt-1 max-w-sm text-sm text-muted-foreground">
-              Provision your first Postgres cluster to start storing data in this project.
-            </p>
-            <div class="mt-5">
-              <UiButton @click="createOpen = true">
-                <Plus class="size-3.5" />
-                New cluster
-              </UiButton>
-            </div>
-          </div>
+          <EmptyState
+            v-else
+            :icon="Cpu"
+            title="No clusters yet"
+            description="Provision your first Postgres cluster to start storing data in this project."
+            class="mt-4"
+          >
+            <UiButton @click="createOpen = true">
+              <Plus class="size-3.5" />
+              New cluster
+            </UiButton>
+          </EmptyState>
         </UiTabsContent>
 
         <UiTabsContent value="settings" class="mt-6">
@@ -358,8 +354,6 @@ async function copyClusterId(id: string) {
   </div>
 
   <div v-else class="mx-auto max-w-[1280px] px-4 sm:px-6 lg:px-8 py-16">
-    <div class="rounded-xl border border-dashed border-border bg-card/30 px-6 sm:px-8 py-16 text-center">
-      <p class="text-sm text-muted-foreground">Project not found.</p>
-    </div>
+    <EmptyState variant="filter">Project not found.</EmptyState>
   </div>
 </template>
