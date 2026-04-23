@@ -32,6 +32,10 @@ async function submit() {
   pending.value = true
   try {
     const inv = await create({ email: email.value, role: role.value })
+    // Success toast carries the generated token — the prototype has no email
+    // delivery, so this toast is the only place the inviter sees the token
+    // before the dialog closes. Keep it even if sibling dialogs grow an
+    // inline-success pattern later.
     toast.success('Invitation created', {
       description: `Share token ${inv.token} with ${inv.email}`,
     })
@@ -69,12 +73,14 @@ async function submit() {
         </div>
 
         <div class="space-y-1.5">
-          <UiLabel>Role</UiLabel>
-          <div class="grid grid-cols-2 gap-1.5">
+          <UiLabel id="invite-role-label">Role</UiLabel>
+          <div class="grid grid-cols-2 gap-1.5" role="radiogroup" aria-labelledby="invite-role-label">
             <button
               v-for="r in ROLE_CHOICES"
               :key="r.value"
               type="button"
+              role="radio"
+              :aria-checked="role === r.value"
               :class="[
                 'flex flex-col items-start rounded-md border px-3 py-2 text-left text-xs transition-colors',
                 role === r.value
